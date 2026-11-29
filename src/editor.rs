@@ -420,10 +420,7 @@ mod tests {
         grace.grace = Some(oxiguitar_plugin::score::GraceKind::BeforeBeat);
         let bar = |beats: Vec<Beat>| Bar {
             clef: oxiguitar_plugin::score::Clef::Treble,
-            voices: vec![Voice {
-                beats,
-                ..Voice::default()
-            }],
+            voices: vec![Voice { beats }],
             ..Bar::default()
         };
         Score {
