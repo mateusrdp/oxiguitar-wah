@@ -10,7 +10,7 @@
 //! middle's two places (one position, held from the first to the second),
 //! and where it ends.
 
-use oxiguitar_plugin::score2::Wah;
+use oxiguitar_plugin::score::Wah;
 
 use crate::shape::{Q, Shape};
 

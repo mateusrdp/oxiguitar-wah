@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! How a wah-wah mark is played: where the pedal is across the mark's
-//! beat, and how sharp the filter is. The score has the mark itself (open
-//! or closed, as Guitar Pro writes it); the shape is this plugin's own, kept
-//! on the beat (plugin interface 1.8: OxiGuitar carries it with the beat
-//! and saves it in the song's `.oxg` file), as
+//! How a wah-wah mark is played: where the pedal is across the mark's beat,
+//! and how sharp the filter is. The score has the mark itself (open or closed,
+//! as Guitar Pro writes it); the shape is this plugin's own, kept on the beat
+//! (OxiGuitar carries it with the beat and saves it in the song's `.oxg`
+//! file), as
 //!
 //! ```json
 //! {"q": 6, "points": [[0, 0], [0.5, 100], [1, 50]]}
@@ -15,7 +15,7 @@
 //! there, from 0 (heel down, closed) to 100 (toe down, open). A mark with
 //! no shape plays its kind's own ([`Shape::of`]).
 
-use oxiguitar_plugin::score2::Wah;
+use oxiguitar_plugin::score::Wah;
 use oxiguitar_plugin::serde_json::{self, Value, json};
 
 /// The Q of a mark that has none of its own: a Cry Baby's with its pedal

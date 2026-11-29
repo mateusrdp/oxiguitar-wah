@@ -1,5 +1,5 @@
 {
-  "interface": "2.0",
+  "interface": "3.0",
   "id": "oxiguitar.wah",
   "name": "Wah-wah",
   "version": "0.4.0",
@@ -9,9 +9,6 @@
   "homepage": "https://github.com/mateusrdp/oxiguitar-wah",
   "effects": [
     { "id": "wah", "name": "Wah-wah", "follows_score": true, "order": 100 }
-  ],
-  "track_sections": [
-    { "id": "wah", "title": "Wah-wah" }
   ],
   "tools": [
     { "id": "closed", "name": "Closed Wah-Wah", "description": "Puts a closed wah-wah mark on the caret's beat or the selected beats, and opens its window.", "palette": { "section": "Effects", "symbol": "U+E5E5" } },

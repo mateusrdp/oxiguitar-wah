@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! OxiGuitar's wah-wah plugin (plugin interface 1.16; mateusrdp/oxiguitar#250,
+//! OxiGuitar's wah-wah plugin (mateusrdp/oxiguitar#250,
 //! #293 and #346): everything about the wah but the mark's two signs on the
 //! page, which are the score's own (Guitar Pro writes them too).
 //!
@@ -25,8 +25,8 @@
 
 use std::sync::Arc;
 
-use oxiguitar_plugin::audio::{PlayedBeat, PrepareEffect};
-use oxiguitar_plugin::score2::Wah as Mark;
+use oxiguitar_plugin::audio::PrepareEffect;
+use oxiguitar_plugin::score::Wah as Mark;
 use oxiguitar_plugin::{
     Effect, Error, Host, Plugin, Processor, Tool, TrackView, Ui, Update, Value,
 };
@@ -137,21 +137,13 @@ impl Ui for WahPlugin {
 }
 
 impl Effect for WahPlugin {
-    /// Without the score's marks there is nothing to play: the track
-    /// passes untouched.
+    /// The pedal follows the wah-wah marks among `prepare.beats`; without
+    /// them there is nothing to play, and the track passes untouched.
     fn prepare(&self, prepare: &PrepareEffect) -> Result<Box<dyn Processor>, Error> {
-        self.prepare_following(prepare, &[])
-    }
-
-    fn prepare_following(
-        &self,
-        prepare: &PrepareEffect,
-        beats: &[PlayedBeat],
-    ) -> Result<Box<dyn Processor>, Error> {
         let track = settings::Track::from_text(&prepare.track.settings);
         Ok(Box::new(Wah {
             on: track.on,
-            curve: curve::Curve::of(beats, ID),
+            curve: curve::Curve::of(&prepare.beats, ID),
             pedal: wah::Pedal::new(track.voice(), f64::from(prepare.rate)),
         }))
     }
@@ -202,8 +194,8 @@ oxiguitar_plugin::export_plugin!(WahPlugin);
 
 #[cfg(test)]
 mod tests {
+    use oxiguitar_plugin::audio::PlayedBeat;
     use oxiguitar_plugin::audio::PreparedTrack;
-    use oxiguitar_plugin::score2::BeatExt;
     use oxiguitar_plugin::{InstrumentClass, TrackInfo};
 
     use super::*;
@@ -237,6 +229,16 @@ mod tests {
                 capo: 0,
                 settings: settings.into(),
             },
+            beats: Vec::new(),
+        }
+    }
+
+    /// Prepared with the beats of [`marks`], as the host prepares an
+    /// effect that follows the score.
+    fn following(settings: &str) -> PrepareEffect {
+        PrepareEffect {
+            beats: marks(),
+            ..prepared(settings)
         }
     }
 
@@ -249,7 +251,13 @@ mod tests {
             bar: 0,
             voice: 0,
             beat: 0,
-            ext: vec![BeatExt::Wah(Mark::Open)],
+            content: Box::new(oxiguitar_plugin::score::Beat {
+                effects: oxiguitar_plugin::score::BeatEffects {
+                    wah: Some(Mark::Open),
+                    ..Default::default()
+                },
+                ..Default::default()
+            }),
         }]
     }
 
@@ -271,7 +279,7 @@ mod tests {
     #[test]
     fn the_pedal_changes_the_track_only_while_a_mark_s_beat_plays() {
         let wah = plugin();
-        let mut p = wah.prepare_following(&prepared("{}"), &marks()).unwrap();
+        let mut p = wah.prepare(&following("{}")).unwrap();
         assert_eq!(p.latency(), 0);
         let (dry, _) = run(&mut p, false);
         let (l, r) = run(&mut p, true);
@@ -290,9 +298,7 @@ mod tests {
     #[test]
     fn a_track_whose_pedal_is_off_passes_untouched_and_follows_the_section_live() {
         let wah = plugin();
-        let mut p = wah
-            .prepare_following(&prepared(r#"{"on": false}"#), &marks())
-            .unwrap();
+        let mut p = wah.prepare(&following(r#"{"on": false}"#)).unwrap();
         let (dry, _) = run(&mut p, false);
         assert_eq!(run(&mut p, true).0, dry);
         // Switched on while the song plays, with another make.
@@ -303,7 +309,7 @@ mod tests {
         p.apply(&mut u);
         let wet = run(&mut p, true).0;
         assert_ne!(wet, dry);
-        let mut cry_baby = wah.prepare_following(&prepared("{}"), &marks()).unwrap();
+        let mut cry_baby = wah.prepare(&following("{}")).unwrap();
         assert_ne!(run(&mut cry_baby, true).0, wet);
     }
 
@@ -315,7 +321,7 @@ mod tests {
         assert!(wah.ui().is_some());
         // With no score open a tool says so and opens nothing.
         assert_eq!(
-            wah.tool("open").unwrap().run().unwrap(),
+            wah.tool("open").unwrap().run(None).unwrap(),
             "No score is open."
         );
     }

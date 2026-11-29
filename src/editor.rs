@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
 //! The palette's two tools and the wah-wah editor they open: the window
-//! `WahWindow` in `ui/wah.slint` (plugin interface 1.16).
+//! `WahWindow` in `ui/wah.slint`.
 //!
 //! A tool looks at the beats the editor's selection names (the caret's
 //! beat, the selected beats, or every beat of the selected bars), opens
@@ -15,9 +15,8 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use std::fmt::Write as _;
 
-use oxiguitar_plugin::score::BeatKind;
-use oxiguitar_plugin::score2::{Beat2, BeatExt, Score2, Wah};
-use oxiguitar_plugin::{Error, ErrorKind, Host, Selection2, Tool, Value};
+use oxiguitar_plugin::score::{Beat, BeatKind, Score, Wah};
+use oxiguitar_plugin::{Error, ErrorKind, Host, Selection, Tool, Value};
 
 use crate::form::{COLUMNS, Form, KINDS, ROWS, q_names};
 use crate::shape::Shape;
@@ -56,11 +55,11 @@ impl Shared {
 }
 
 /// The beats a selection names, in the score as it is.
-fn places(score: &Score2, selection: &Selection2) -> Vec<Place> {
+fn places(score: &Score, selection: &Selection) -> Vec<Place> {
     let index = |i: u32| i as usize;
     let mut out = Vec::new();
     match *selection {
-        Selection2::Caret {
+        Selection::Caret {
             track,
             staff,
             voice,
@@ -74,7 +73,7 @@ fn places(score: &Score2, selection: &Selection2) -> Vec<Place> {
             index(voice),
             index(beat),
         ]),
-        Selection2::Beats {
+        Selection::Beats {
             track,
             staff,
             voice,
@@ -103,7 +102,7 @@ fn places(score: &Score2, selection: &Selection2) -> Vec<Place> {
                 );
             }
         }
-        Selection2::Bars {
+        Selection::Bars {
             first_track,
             last_track,
             first_bar,
@@ -130,7 +129,7 @@ fn places(score: &Score2, selection: &Selection2) -> Vec<Place> {
     out
 }
 
-fn beat_at(score: &Score2, [t, s, bar, v, b]: Place) -> Option<&Beat2> {
+fn beat_at(score: &Score, [t, s, bar, v, b]: Place) -> Option<&Beat> {
     score
         .tracks
         .get(t)?
@@ -144,7 +143,7 @@ fn beat_at(score: &Score2, [t, s, bar, v, b]: Place) -> Option<&Beat2> {
         .get(b)
 }
 
-fn beat_at_mut(score: &mut Score2, [t, s, bar, v, b]: Place) -> Option<&mut Beat2> {
+fn beat_at_mut(score: &mut Score, [t, s, bar, v, b]: Place) -> Option<&mut Beat> {
     score
         .tracks
         .get_mut(t)?
@@ -160,37 +159,30 @@ fn beat_at_mut(score: &mut Score2, [t, s, bar, v, b]: Place) -> Option<&mut Beat
 
 /// A wah-wah mark goes on a beat that sounds: one with notes, not a rest
 /// nor a grace beat.
-fn takes_a_mark(beat: &Beat2) -> bool {
+fn takes_a_mark(beat: &Beat) -> bool {
     beat.kind == BeatKind::Notes && beat.grace.is_none()
 }
 
 /// A beat's mark and the shape this plugin kept on it.
-pub fn mark_of(beat: &Beat2) -> Option<(Wah, Option<Shape>)> {
-    let kind = beat.ext.iter().find_map(|e| match e {
-        BeatExt::Wah(kind) => Some(*kind),
-        _ => None,
-    })?;
-    let shape = beat.ext.iter().find_map(|e| match e {
-        BeatExt::Plugin { plugin, data } if plugin == crate::ID => Shape::from_text(data),
-        _ => None,
-    });
+pub fn mark_of(beat: &Beat) -> Option<(Wah, Option<Shape>)> {
+    let kind = beat.effects.wah?;
+    let shape = beat
+        .plugins
+        .get(crate::ID)
+        .and_then(|data| Shape::from_text(data));
     Some((kind, shape))
 }
 
 /// Gives a beat a mark and its shape, or none; whatever else the beat has
 /// stays.
-pub fn set_mark(beat: &mut Beat2, mark: Option<&(Wah, Option<Shape>)>) {
-    beat.ext.retain(|e| {
-        !matches!(e, BeatExt::Wah(_))
-            && !matches!(e, BeatExt::Plugin { plugin, .. } if plugin == crate::ID)
-    });
-    if let Some((kind, shape)) = mark {
-        beat.ext.push(BeatExt::Wah(*kind));
-        if let Some(shape) = shape {
-            beat.ext.push(BeatExt::Plugin {
-                plugin: crate::ID.into(),
-                data: shape.to_text(),
-            });
+pub fn set_mark(beat: &mut Beat, mark: Option<&(Wah, Option<Shape>)>) {
+    beat.effects.wah = mark.map(|(kind, _)| *kind);
+    match mark.and_then(|(_, shape)| shape.as_ref()) {
+        Some(shape) => {
+            beat.plugins.insert(crate::ID.into(), shape.to_text());
+        }
+        None => {
+            beat.plugins.remove(crate::ID);
         }
     }
 }
@@ -207,8 +199,8 @@ pub struct MarkTool {
 }
 
 impl Tool for MarkTool {
-    fn run(&self) -> Result<String, Error> {
-        let Some((_, score)) = self.host.score2()? else {
+    fn run(&self, _options: Option<&oxiguitar_plugin::serde_json::Value>) -> Result<String, Error> {
+        let Some((_, score)) = self.host.score()? else {
             return Ok("No score is open.".into());
         };
         // Asked for as the tool runs: where the caret is now.
@@ -385,7 +377,7 @@ impl Editor {
         if !ok || !form.changed {
             return Ok(());
         }
-        let Some((revision, mut score)) = self.host.score2()? else {
+        let Some((revision, mut score)) = self.host.score()? else {
             return Ok(());
         };
         let mark = form.mark();
@@ -409,44 +401,34 @@ impl Editor {
 #[cfg(test)]
 mod tests {
     use oxiguitar_plugin::Position;
-    use oxiguitar_plugin::score2::{Bar2, Staff2, Track2, Voice2};
+    use oxiguitar_plugin::score::{Bar, Staff, Track, Voice};
 
     use super::*;
 
     /// A quarter-note beat of this kind, with nothing on it.
-    fn beat(kind: BeatKind) -> Beat2 {
-        Beat2 {
+    fn beat(kind: BeatKind) -> Beat {
+        Beat {
             kind,
-            duration: oxiguitar_plugin::score::Duration {
-                value: oxiguitar_plugin::score::NoteValue::Quarter,
-                dots: 0,
-                tuplets: Vec::new(),
-            },
-            notes: Vec::new(),
-            grace: None,
-            effects: oxiguitar_plugin::score::BeatEffects::default(),
-            chord: None,
-            text: String::new(),
-            ext: Vec::new(),
+            ..Beat::default()
         }
     }
 
     /// One track, one staff, two bars of one voice: three beats with
     /// notes (the second a grace beat) and a rest, then two with notes.
-    fn score() -> Score2 {
+    fn score() -> Score {
         let mut grace = beat(BeatKind::Notes);
         grace.grace = Some(oxiguitar_plugin::score::GraceKind::BeforeBeat);
-        let bar = |beats: Vec<Beat2>| Bar2 {
+        let bar = |beats: Vec<Beat>| Bar {
             clef: oxiguitar_plugin::score::Clef::Treble,
-            voices: vec![Voice2 {
+            voices: vec![Voice {
                 beats,
-                ..Voice2::default()
+                ..Voice::default()
             }],
-            ext: Vec::new(),
+            ..Bar::default()
         };
-        Score2 {
-            tracks: vec![Track2 {
-                staves: vec![Staff2 {
+        Score {
+            tracks: vec![Track {
+                staves: vec![Staff {
                     bars: vec![
                         bar(vec![
                             beat(BeatKind::Notes),
@@ -456,18 +438,18 @@ mod tests {
                         ]),
                         bar(vec![beat(BeatKind::Notes), beat(BeatKind::Notes)]),
                     ],
-                    ..Staff2::default()
+                    ..Staff::default()
                 }],
-                ..Track2::default()
+                ..Track::default()
             }],
-            ..Score2::default()
+            ..Score::default()
         }
     }
 
     #[test]
     fn a_selection_names_the_beats_that_take_a_mark() {
         let score = score();
-        let caret = |bar, beat| Selection2::Caret {
+        let caret = |bar, beat| Selection::Caret {
             track: 0,
             staff: 0,
             voice: 0,
@@ -480,7 +462,7 @@ mod tests {
         assert!(places(&score, &caret(0, 3)).is_empty());
         assert!(places(&score, &caret(0, 1)).is_empty());
         assert!(places(&score, &caret(7, 0)).is_empty());
-        let run = Selection2::Beats {
+        let run = Selection::Beats {
             track: 0,
             staff: 0,
             voice: 0,
@@ -488,7 +470,7 @@ mod tests {
             to: Position { bar: 1, beat: 0 },
         };
         assert_eq!(places(&score, &run), [[0, 0, 0, 0, 2], [0, 0, 1, 0, 0]]);
-        let bars = Selection2::Bars {
+        let bars = Selection::Bars {
             first_track: 0,
             last_track: 3,
             first_bar: 0,
@@ -500,13 +482,8 @@ mod tests {
     #[test]
     fn a_mark_and_its_shape_are_written_on_the_beat_and_read_back() {
         let mut beat = beat(BeatKind::Notes);
-        beat.ext = vec![
-            BeatExt::Slur,
-            BeatExt::Plugin {
-                plugin: "someone.else".into(),
-                data: "{}".into(),
-            },
-        ];
+        beat.slur = true;
+        beat.plugins.insert("someone.else".into(), "{}".into());
         assert_eq!(mark_of(&beat), None);
         let shape = Shape {
             points: vec![(0.0, 10.0), (1.0, 90.0)],
@@ -517,12 +494,13 @@ mod tests {
         // Another mark replaces it; the plain mark keeps no shape.
         set_mark(&mut beat, Some(&(Wah::Open, None)));
         assert_eq!(mark_of(&beat), Some((Wah::Open, None)));
-        assert_eq!(beat.ext.len(), 3);
+        assert!(!beat.plugins.contains_key(crate::ID));
         // No mark: what isn't ours stays.
         set_mark(&mut beat, None);
         assert_eq!(mark_of(&beat), None);
-        assert_eq!(beat.ext.len(), 2);
-        assert!(matches!(beat.ext[0], BeatExt::Slur));
+        assert_eq!(beat.effects.wah, None);
+        assert!(beat.slur);
+        assert_eq!(beat.plugins.len(), 1);
     }
 
     fn get<'a>(p: &'a [(String, Value)], name: &str) -> &'a Value {
