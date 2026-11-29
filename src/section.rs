@@ -2,10 +2,10 @@
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
 //! The Track tab's section "Wah-wah", for every class of instrument
-//! (`WahSection` in `ui/wah.slint`, plugin interface 1.16): whether the
-//! track has the pedal, where its sweep starts and how far it goes, and
-//! Cry Baby, which sets the last two back. What the pedal does at each
-//! mark (its curve and Q) is set on the mark, in the score.
+//! (`WahSection` in `ui/wah.slint`): whether the track has the pedal, where
+//! its sweep starts and how far it goes, and Cry Baby, which sets the last two
+//! back. What the pedal does at each mark (its curve and Q) is set on the
+//! mark, in the score.
 
 use std::sync::{Mutex, PoisonError};
 

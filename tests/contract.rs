@@ -45,8 +45,8 @@ fn the_pedal_runs_in_real_time() {
         oxiguitar_host::NO_DISPLAY,
         Arc::new(Unheard),
     );
-    // The suite rocks the wah pedal during its calls (interface 1.8), so
-    // the filter comes in, moves and goes out under its watch.
+    // The suite rocks the wah pedal during its calls, so the filter comes in,
+    // moves and goes out under its watch.
     for settings in ["{}", r#"{"on": true, "heel": 300, "range": 3.5}"#] {
         let report = oxiguitar_plugin_test::check_realtime(&plugins, settings);
         assert!(report.ok(), "{settings}: {:#?}", report.failed);

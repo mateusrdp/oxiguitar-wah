@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- OxiGuitar 0.24 or later (plugin interface 2.0). See [the OxiGuitar manual](https://mateusrdp.github.io/oxiguitar/).
+- OxiGuitar 0.25 or later (plugin interface 3.0). See [the OxiGuitar manual](https://mateusrdp.github.io/oxiguitar/).
 - Windows, macOS or Linux.
 - A plugin that plays the track.
 

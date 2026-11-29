@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! The pedal through the song: every wah-wah mark of the track as the
-//! player plays it (plugin interface 1.8: an effect that follows the score
-//! is prepared with its track's marked beats and their times), joined into
-//! one curve the pedal reads on the audio thread. The pedal is off
-//! wherever no mark's beat is playing.
+//! The pedal through the song: every wah-wah mark of the track as the player
+//! plays it (an effect that follows the score is prepared with its track's
+//! marked beats and their times), joined into one curve the pedal reads on the
+//! audio thread. The pedal is off wherever no mark's beat is playing.
 
 use oxiguitar_plugin::audio::PlayedBeat;
-use oxiguitar_plugin::score2::BeatExt;
 
 use crate::shape::Shape;
 
@@ -39,14 +37,12 @@ impl Curve {
             .iter()
             .filter(|b| b.end > b.start)
             .filter_map(|b| {
-                let kind = b.ext.iter().find_map(|e| match e {
-                    BeatExt::Wah(kind) => Some(*kind),
-                    _ => None,
-                })?;
-                let kept = b.ext.iter().find_map(|e| match e {
-                    BeatExt::Plugin { plugin: id, data } if id == plugin => Shape::from_text(data),
-                    _ => None,
-                });
+                let kind = b.content.effects.wah?;
+                let kept = b
+                    .content
+                    .plugins
+                    .get(plugin)
+                    .and_then(|data| Shape::from_text(data));
                 Some((b.start, b.end, kept.unwrap_or_else(|| Shape::of(kind))))
             })
             .collect();
@@ -122,11 +118,25 @@ impl Curve {
 
 #[cfg(test)]
 mod tests {
-    use oxiguitar_plugin::score2::Wah;
+    use oxiguitar_plugin::score::{Beat, Wah};
 
     use super::*;
 
-    fn beat(start: f64, end: f64, ext: Vec<BeatExt>) -> PlayedBeat {
+    /// A played beat with a wah-wah mark or none, slurred or not, and the
+    /// data plugins keep on it.
+    fn beat(
+        start: f64,
+        end: f64,
+        wah: Option<Wah>,
+        slur: bool,
+        data: &[(&str, &str)],
+    ) -> PlayedBeat {
+        let mut content = Beat {
+            slur,
+            plugins: data.iter().map(|&(p, d)| (p.into(), d.into())).collect(),
+            ..Beat::default()
+        };
+        content.effects.wah = wah;
         PlayedBeat {
             start,
             end,
@@ -134,29 +144,26 @@ mod tests {
             bar: 0,
             voice: 0,
             beat: 0,
-            ext,
+            content: Box::new(content),
         }
     }
 
     #[test]
     fn marks_become_one_curve_and_the_pedal_is_off_between_them() {
-        let ours = BeatExt::Plugin {
-            plugin: "oxiguitar.wah".into(),
-            data: r#"{"q": 6.5, "points": [[0.25, 30], [0.75, 80]]}"#.into(),
-        };
-        let theirs = BeatExt::Plugin {
-            plugin: "someone.else".into(),
-            data: r#"{"q": 1, "points": [[0, 100]]}"#.into(),
-        };
+        let ours = (
+            "oxiguitar.wah",
+            r#"{"q": 6.5, "points": [[0.25, 30], [0.75, 80]]}"#,
+        );
+        let theirs = ("someone.else", r#"{"q": 1, "points": [[0, 100]]}"#);
         let curve = Curve::of(
             &[
                 // An open mark, then a closed one at once: the pedal rocks
                 // on. Other marks and other plugins' data are not ours.
-                beat(0.0, 0.5, vec![BeatExt::Slur, BeatExt::Wah(Wah::Open)]),
-                beat(0.5, 1.0, vec![BeatExt::Wah(Wah::Closed), theirs]),
-                beat(1.0, 1.5, vec![BeatExt::Slur]),
+                beat(0.0, 0.5, Some(Wah::Open), true, &[]),
+                beat(0.5, 1.0, Some(Wah::Closed), false, &[theirs]),
+                beat(1.0, 1.5, None, true, &[]),
                 // A shape of the user's own, on the last beat.
-                beat(1.5, 2.0, vec![BeatExt::Wah(Wah::Open), ours]),
+                beat(1.5, 2.0, Some(Wah::Open), false, &[ours]),
             ],
             "oxiguitar.wah",
         );
@@ -183,11 +190,11 @@ mod tests {
 
     #[test]
     fn without_marks_there_is_no_curve_and_overlapping_marks_follow_the_first() {
-        assert!(Curve::of(&[beat(0.0, 1.0, vec![BeatExt::Slur])], "oxiguitar.wah").is_empty());
+        assert!(Curve::of(&[beat(0.0, 1.0, None, true, &[])], "oxiguitar.wah").is_empty());
         let two = Curve::of(
             &[
-                beat(0.0, 1.0, vec![BeatExt::Wah(Wah::Open)]),
-                beat(0.5, 1.0, vec![BeatExt::Wah(Wah::Closed)]),
+                beat(0.0, 1.0, Some(Wah::Open), false, &[]),
+                beat(0.5, 1.0, Some(Wah::Closed), false, &[]),
             ],
             "oxiguitar.wah",
         );
