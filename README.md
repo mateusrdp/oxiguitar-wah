@@ -26,7 +26,7 @@ Hear it: [two bars of chords, the second with open and closed marks](docs/sounds
 
 ## How it uses OxiGuitar's plugin interface
 
-Everything here is interface 1.16, and a plugin of yours can do the same ([the plugin guide](https://github.com/mateusrdp/oxiguitar/tree/develop/docs/plugins/src)):
+Everything here is interface 2.0, and a plugin of yours can do the same ([the plugin guide](https://github.com/mateusrdp/oxiguitar/tree/develop/docs/plugins/src)):
 
 | What | How |
 | --- | --- |
@@ -48,11 +48,11 @@ The manual is at <https://mateusrdp.github.io/oxiguitar-wah/>. Its source is in 
 
 ## Install
 
-Every [release](https://github.com/mateusrdp/oxiguitar-wah/releases) holds a zip per system (Linux x86_64 and ARM64, Windows x86_64 and ARM64, macOS), a `.deb`, an `.rpm` and a Flatpak for Linux, a per-user Windows installer (no administrator needed), a macOS `.pkg`, and a `SHA256SUMS` file. The [manual's install page](https://mateusrdp.github.io/oxiguitar-wah/install.html) says which one to use and how to keep it updated. On Debian, Ubuntu and Fedora with OxiGuitar's package repository set up, the package is `oxiguitar-wah`. The plugin needs OxiGuitar 0.23.0 or later (plugin interface 1.16).
+Every [release](https://github.com/mateusrdp/oxiguitar-wah/releases) holds a zip per system (Linux x86_64 and ARM64, Windows x86_64 and ARM64, macOS), a `.deb`, an `.rpm` and a Flatpak for Linux, a per-user Windows installer (no administrator needed), a macOS `.pkg`, and a `SHA256SUMS` file. The [manual's install page](https://mateusrdp.github.io/oxiguitar-wah/install.html) says which one to use and how to keep it updated. On Debian, Ubuntu and Fedora with OxiGuitar's package repository set up, the package is `oxiguitar-wah`. The plugin needs OxiGuitar 0.24 or later (plugin interface 2.0).
 
 ## Build and test
 
-Rust 1.99 or later from [rustup](https://rustup.rs). The plugin SDK comes from OxiGuitar's repository, at the tag `v0.23.0`; nothing of OxiGuitar's is on crates.io.
+Rust 1.99 or later from [rustup](https://rustup.rs). The plugin SDK comes from OxiGuitar's repository, at the tag `v0.24.0`; nothing of OxiGuitar's is on crates.io.
 
 ```sh
 cargo test          # unit tests (the pedal's response against the model's numbers, the curve, the editor), the contract suite on the built .oxp file, and the real-time checks
