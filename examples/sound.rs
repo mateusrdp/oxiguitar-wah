@@ -9,7 +9,7 @@
 //! through the pedal as OxiGuitar would run it. Mono, 16 bits, 44.1 kHz.
 
 use oxiguitar_plugin::audio::PlayedBeat;
-use oxiguitar_plugin::score2::{BeatExt, Wah};
+use oxiguitar_plugin::score::{Beat, Wah};
 use oxiguitar_wah_plugin::curve::Curve;
 use oxiguitar_wah_plugin::wah::{Pedal, Voice};
 
@@ -61,10 +61,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         // The second bar's strums carry marks: open, closed, open...
-        let ext = match strum {
-            0..8 => Vec::new(),
-            s if s % 2 == 0 => vec![BeatExt::Wah(Wah::Open)],
-            _ => vec![BeatExt::Wah(Wah::Closed)],
+        let mut content = Beat::default();
+        content.effects.wah = match strum {
+            0..8 => None,
+            s if s % 2 == 0 => Some(Wah::Open),
+            _ => Some(Wah::Closed),
         };
         beats.push(PlayedBeat {
             start,
@@ -73,7 +74,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             bar: strum / 8,
             voice: 0,
             beat: strum % 8,
-            ext,
+            content: Box::new(content),
         });
     }
     let curve = Curve::of(&beats, oxiguitar_wah_plugin::ID);
