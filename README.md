@@ -52,7 +52,7 @@ Every [release](https://github.com/mateusrdp/oxiguitar-wah/releases) holds a zip
 
 ## Build and test
 
-Rust 1.99 or later from [rustup](https://rustup.rs). The plugin SDK comes from OxiGuitar's repository, at a commit of mateusrdp/oxiguitar#358 until OxiGuitar 0.25.0 tags it; nothing of OxiGuitar's is on crates.io.
+Rust 1.99 or later from [rustup](https://rustup.rs). The plugin SDK comes from OxiGuitar's repository, at the tag `v0.25.0`; nothing of OxiGuitar's is on crates.io.
 
 ```sh
 cargo test          # unit tests (the pedal's response against the model's numbers, the curve, the editor), the contract suite on the built .oxp file, and the real-time checks
