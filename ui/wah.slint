@@ -16,28 +16,6 @@ export struct Spot {
     y: float,
 }
 
-component Choice {
-    in property <string> title;
-    in property <[string]> options;
-    in-out property <int> picked;
-    in property <bool> enabled: true;
-    callback chosen(int);
-    HorizontalLayout {
-        spacing: 8px;
-        Text {
-            text: root.title;
-            min-width: 72px;
-            vertical-alignment: center;
-        }
-        ComboBox {
-            model: root.options;
-            current-index <=> root.picked;
-            enabled: root.enabled;
-            selected => { root.chosen(self.current-index); }
-        }
-    }
-}
-
 // A button that is only its icon, with a tooltip.
 component IconButton inherits Rectangle {
     in property <image> icon;
@@ -101,32 +79,32 @@ component MarkEditor {
 
     VerticalLayout {
         spacing: 8px;
+        // No captions: the options name themselves ("Open wah-wah",
+        // "Q 4 (Cry Baby)"), so the section fits a narrow Track tab.
         HorizontalLayout {
             spacing: 4px;
-            Choice {
-                title: "Mark";
-                options: root.kinds;
-                picked <=> root.kind;
+            ComboBox {
+                model: root.kinds;
+                current-index <=> root.kind;
                 enabled: root.can-mark;
-                chosen(i) => { root.kind-chosen(i); }
+                selected => { root.kind-chosen(self.current-index); }
             }
             @children
         }
-        Choice {
-            title: "Sharpness";
-            options: root.qs;
-            picked <=> root.q;
+        ComboBox {
+            model: root.qs;
+            current-index <=> root.q;
             enabled: root.can-pick-q;
-            chosen(i) => { root.q-chosen(i); }
+            selected => { root.q-chosen(self.current-index); }
         }
         HorizontalLayout {
-            alignment: start;
             drawing := Rectangle {
                 // Drawing pixels per logical pixel's worth of room.
                 property <float> k: self.width / (root.drawing-width * 1px);
                 min-width: 160px;
-                preferred-width: root.drawing-width * 1px;
+                preferred-width: 160px;
                 max-width: root.drawing-width * 1px;
+                horizontal-stretch: 1;
                 height: self.width * root.drawing-height / root.drawing-width;
                 opacity: root.can-mark ? 1 : 0.35;
                 Path {
@@ -195,6 +173,8 @@ component MarkEditor {
 
 export component WahWindow inherits Window {
     title: "Wah-Wah";
+    // Room for the whole drawing, which shrinks in a narrower window.
+    preferred-width: 428px;
     in property <bool> can-mark: true;
     in property <[string]> kinds;
     in-out property <int> kind;

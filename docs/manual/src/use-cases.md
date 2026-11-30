@@ -9,10 +9,10 @@
 
 3. The wah-wah editor opens:
 
-![The wah-wah editor: the Mark list on Open wah-wah, Sharpness on Q 4 (Cry Baby), and the pedal's curve from heel to toe across the beat](images/wah-editor.png)
+![The wah-wah editor: the mark list on Open wah-wah, the Q list on Q 4 (Cry Baby), and the pedal's curve from heel to toe across the beat](images/wah-editor.png)
 
-   - **Mark** is none, open or closed.
-   - **Sharpness** is the pedal's Q: 4 is a Cry Baby's, higher is more nasal and vocal, lower is gentler.
+   - The first list is the mark: none, open or closed.
+   - The second is the pedal's Q: 4 is a Cry Baby's, higher is more nasal and vocal, lower is gentler.
    - **The curve** is the pedal across the beat: left to right is time, bottom to top is heel to toe. Drag the points to shape it. An open mark starts with the pedal going from heel to toe over the first half of the beat.
 
 4. Click **OK**. The mark appears over the beat, and one **Undo** takes it all back.
