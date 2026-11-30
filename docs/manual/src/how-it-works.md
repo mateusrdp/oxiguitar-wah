@@ -5,7 +5,7 @@
 The plugin does three jobs through OxiGuitar's plugin interface:
 
 1. It adds two **tools** to the palette, which write the open or closed mark on the caret's beat or on the selected beats, as one Undo step.
-2. It draws the **editor**, a window with the mark, its Q and the pedal's curve, drawn in Slint (`ui/wah.slint`) as the Track tab's Wah-wah section is.
+2. It draws the **editor**, a window with the mark, its Q and the pedal's curve, drawn in Slint (`ui/wah.slint`) as the Track tab's Wah-wah section is: the section is the same editor, on the caret's beat.
 3. It runs an **effect that follows the score**: OxiGuitar tells it every beat the track plays, with its marks, and the effect builds one curve for the pedal out of them. An open mark takes the pedal from heel to toe over the first half of its beat, a closed mark takes it back, and a mark with a curve of its own plays that. On beats with no mark the pedal is off and the track passes untouched.
 
 The effect runs before the amp and the equalizer, like a pedal in front of an amplifier, unless you move it in the Track tab.
@@ -24,7 +24,7 @@ The filter is Julius O. Smith's digital model of a Dunlop Cry Baby, from *Making
 ## Left out on purpose
 
 - **Wah support in the core.** The mark is the score's, but the tool, the editor and the sound are all the plugin's, so OxiGuitar stays lean and anyone can write a different wah plugin.
-- **Editing while playing.** OxiGuitar doesn't edit the score while a song plays. The Track tab's Heel and Sweep do work while playing, since they are the track's settings, not the score.
+- **Editing while playing.** OxiGuitar doesn't edit the score while a song plays, and a playing song keeps the pedal it started with: a new Heel or Sweep is heard the next time it starts.
 
 ## Where you can help
 

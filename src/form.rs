@@ -93,6 +93,25 @@ impl Form {
         }
     }
 
+    /// No mark: "No wah-wah", the Cry Baby's Q, no curve, nothing to apply.
+    /// What the Track tab's section shows on a beat without a mark.
+    pub fn none() -> Form {
+        Form {
+            kind: 0,
+            points: Vec::new(),
+            changed: false,
+            ..Form::open(None, Wah::Open)
+        }
+    }
+
+    /// A beat's mark as it is (`here`), or [`Form::none`] without one.
+    pub fn of(here: Option<(Wah, Option<Shape>)>) -> Form {
+        match here {
+            Some(_) => Form::open(here, Wah::Open),
+            None => Form::none(),
+        }
+    }
+
     /// A kind picked: its own curve, or none for "No wah-wah". The Q
     /// stays.
     pub fn pick_kind(&mut self, kind: usize) {

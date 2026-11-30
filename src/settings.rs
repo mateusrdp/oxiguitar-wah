@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! A track's pedal, kept per track beside the score (`FILE.oxg`, the Track
-//! tab's section, under `oxiguitar.wah`):
+//! The pedal, one for every track (mateusrdp/oxiguitar#353: Heel and Sweep
+//! are shared by all tracks), kept in the plugin's settings under
+//! `oxiguitar.wah`:
 //!
 //! ```json
-//! {"on": true, "heel": 450, "range": 2.3}
+//! {"heel": 450, "range": 2.3}
 //! ```
 //!
-//! `on` (true when missing: a score's wah marks sound as soon as the
-//! plugin is installed), `heel` the resonance with the heel down in Hz,
-//! `range` how many octaves the toe takes it up. Missing or unreadable,
-//! the last two are a Cry Baby's. What each wah mark does (its curve and
-//! its Q) is the score's, not a setting.
+//! `heel` the resonance with the heel down in Hz, `range` how many octaves
+//! the toe takes it up. Missing or unreadable, they are a Cry Baby's. Every
+//! track plays its marks while the plugin is on; what each mark does (its
+//! curve and its Q) is the score's, not a setting. The per-track `on`,
+//! `heel` and `range` that 0.5 kept beside a score are no longer read.
 
 use oxiguitar_plugin::serde_json::{Map, Value, json};
 
@@ -24,21 +25,18 @@ pub const HEEL: (f32, f32) = (200.0, 800.0);
 /// The shortest and longest sweep, in octaves.
 pub const RANGE: (f32, f32) = (1.0, 3.5);
 
-/// One track's settings.
+/// The pedal's make.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Track {
-    /// Whether the track has the pedal.
-    pub on: bool,
+pub struct Pedal {
     /// The resonance with the heel down, in Hz, on the ten.
     pub heel: f32,
     /// The sweep in octaves, on the tenth.
     pub range: f32,
 }
 
-impl Default for Track {
-    fn default() -> Track {
-        Track {
-            on: true,
+impl Default for Pedal {
+    fn default() -> Pedal {
+        Pedal {
             heel: Voice::CRY_BABY.heel as f32,
             range: Voice::CRY_BABY.range as f32,
         }
@@ -48,7 +46,7 @@ impl Default for Track {
 /// A heel frequency as kept: on the ten, within [`HEEL`].
 pub fn heel(value: f64) -> f32 {
     if !value.is_finite() {
-        return Track::default().heel;
+        return Pedal::default().heel;
     }
     (((value / 10.0).round() * 10.0) as f32).clamp(HEEL.0, HEEL.1)
 }
@@ -56,18 +54,17 @@ pub fn heel(value: f64) -> f32 {
 /// A sweep as kept: on the tenth of an octave, within [`RANGE`].
 pub fn range(value: f64) -> f32 {
     if !value.is_finite() {
-        return Track::default().range;
+        return Pedal::default().range;
     }
     (((value * 10.0).round() / 10.0) as f32).clamp(RANGE.0, RANGE.1)
 }
 
-impl Track {
-    /// Reads a track's settings; anything missing or of the wrong type
+impl Pedal {
+    /// Reads the plugin's settings; anything missing or of the wrong type
     /// keeps its default.
-    pub fn from_map(map: &Map<String, Value>) -> Track {
-        let d = Track::default();
-        Track {
-            on: map.get("on").and_then(Value::as_bool).unwrap_or(d.on),
+    pub fn from_map(map: &Map<String, Value>) -> Pedal {
+        let d = Pedal::default();
+        Pedal {
             heel: map.get("heel").and_then(Value::as_f64).map_or(d.heel, heel),
             range: map
                 .get("range")
@@ -76,17 +73,8 @@ impl Track {
         }
     }
 
-    /// Reads them from the text the player prepares with.
-    pub fn from_text(text: &str) -> Track {
-        match oxiguitar_plugin::serde_json::from_str::<Value>(text) {
-            Ok(Value::Object(map)) => Track::from_map(&map),
-            _ => Track::default(),
-        }
-    }
-
-    /// Writes them into `map`, keeping keys a later version added.
+    /// Writes it into `map`, keeping keys a later version added.
     pub fn write(&self, map: &mut Map<String, Value>) {
-        map.insert("on".into(), json!(self.on));
         map.insert("heel".into(), json!(self.heel));
         // As typed (2.3), not as the nearest f32 (2.299999952316284).
         map.insert(
@@ -95,7 +83,7 @@ impl Track {
         );
     }
 
-    /// The pedal's make.
+    /// The pedal's make, as the filter takes it.
     pub fn voice(&self) -> Voice {
         Voice {
             heel: f64::from(self.heel),
@@ -113,41 +101,45 @@ impl Track {
 mod tests {
     use super::*;
 
-    #[test]
-    fn missing_or_unreadable_settings_are_a_cry_baby_that_is_on() {
-        for text in ["", "{}", "not json", "[1]", r#"{"on": 3, "heel": "x"}"#] {
-            assert_eq!(Track::from_text(text), Track::default(), "{text}");
+    fn map(text: &str) -> Map<String, Value> {
+        match oxiguitar_plugin::serde_json::from_str::<Value>(text) {
+            Ok(Value::Object(map)) => map,
+            _ => Map::new(),
         }
-        let d = Track::default();
-        assert!(
-            d.on && d.voice()
-                == Voice {
-                    heel: 450.0,
-                    range: f64::from(2.3f32)
-                }
+    }
+
+    #[test]
+    fn missing_or_unreadable_settings_are_a_cry_baby() {
+        for text in ["", "{}", "not json", "[1]", r#"{"heel": "x", "range": []}"#] {
+            assert_eq!(Pedal::from_map(&map(text)), Pedal::default(), "{text}");
+        }
+        assert_eq!(
+            Pedal::default().voice(),
+            Voice {
+                heel: 450.0,
+                range: f64::from(2.3f32)
+            }
         );
-        assert!((d.toe() - 2216.0).abs() < 2.0, "{}", d.toe());
+        assert!((Pedal::default().toe() - 2216.0).abs() < 2.0);
     }
 
     #[test]
     fn values_are_kept_in_step_and_in_range_and_written_as_typed() {
-        let t = Track::from_text(r#"{"on": false, "heel": 1234.5, "range": 1.76, "later": 1}"#);
+        let mut m = map(r#"{"heel": 1234.5, "range": 1.76, "later": 1}"#);
+        let p = Pedal::from_map(&m);
         assert_eq!(
-            t,
-            Track {
-                on: false,
+            p,
+            Pedal {
                 heel: 800.0,
                 range: 1.8
             }
         );
         assert_eq!(heel(444.0), 440.0);
         assert_eq!(range(0.2), 1.0);
-        let mut map = Map::new();
-        map.insert("later".into(), json!(1));
-        t.write(&mut map);
+        p.write(&mut m);
         assert_eq!(
-            Value::Object(map).to_string(),
-            r#"{"heel":800.0,"later":1,"on":false,"range":1.8}"#
+            Value::Object(m).to_string(),
+            r#"{"heel":800.0,"later":1,"range":1.8}"#
         );
     }
 }

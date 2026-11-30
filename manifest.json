@@ -7,16 +7,19 @@
   "authors": ["Mateus Rocha de Paula", "The OxiGuitar contributors"],
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/mateusrdp/oxiguitar-wah",
+  "events": ["score", "selection"],
   "effects": [
     { "id": "wah", "name": "Wah-wah", "follows_score": true, "order": 100 }
   ],
   "tools": [
     { "id": "closed", "name": "Closed Wah-Wah", "description": "Puts a closed wah-wah mark on the caret's beat or the selected beats, and opens its window.", "palette": { "section": "Effects", "symbol": "U+E5E5" } },
-    { "id": "open", "name": "Open Wah-Wah", "description": "Puts an open wah-wah mark on the caret's beat or the selected beats, and opens its window.", "palette": { "section": "Effects", "symbol": "U+E5E7" } }
+    { "id": "open", "name": "Open Wah-Wah", "description": "Puts an open wah-wah mark on the caret's beat or the selected beats, and opens its window.", "palette": { "section": "Effects", "symbol": "U+E5E7" } },
+    { "id": "pedal", "name": "Wah-Wah Pedal…", "description": "Sets the pedal every track plays: where its sweep starts and how far it goes.", "edits": false }
   ],
   "ui": "ui/wah.slint",
   "views": [
     { "id": "editor", "component": "WahWindow", "place": "window" },
+    { "id": "pedal", "component": "PedalWindow", "place": "window" },
     { "id": "wah", "component": "WahSection", "place": "track", "title": "Wah-wah" }
   ]
 }

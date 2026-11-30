@@ -6,6 +6,12 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The Track tab's Wah-wah section is the mark editor** (mateusrdp/oxiguitar#353): the Wah-Wah window's Mark, Sharpness and curve, on the caret's beat or the selected beats, written as they change (one Undo step each), and a red X that removes the mark. The window lost its hint line and says "3 beats" for a selection.
+- **One pedal for every track**: Heel, Sweep and Cry Baby moved to a window of their own, Plugins > Wah-Wah Pedal…, kept in the plugin's settings. The per-track pedal that 0.5 saved beside a song is no longer read.
+- **Every track plays its marks**: the section's "Play the score's wah-wah marks" is gone; the plugin being on is enough.
+
 ## [0.5.0] - 2026-11-29
 
 ### Changed

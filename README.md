@@ -12,17 +12,16 @@ Hear it: [two bars of chords, the second with open and closed marks](docs/sounds
 - **Two tools on the palette**, under Effects: **Closed Wah-Wah** ("+") and **Open Wah-Wah** ("o"). Each opens the **wah-wah editor** for the caret's beat or the selected beats: the mark (none, open or closed), the filter's **Q** (4 is a Cry Baby's; higher is more nasal) and the pedal across the beat, from heel to toe, as a curve whose points you drag. On a beat without a mark the editor opens on the mark you clicked, so OK adds it. One step for Undo.
 - **It follows the score.** An open mark takes the pedal from the heel to the toe over the first half of its beat ("wah"), a closed one back; marks that alternate rock it back and forth; a mark with a curve of its own plays that. On beats without a mark the pedal is off and the track passes untouched.
 - **A Cry Baby by default**: Julius O. Smith's digital model of the Dunlop pedal, one resonance swept from 450 Hz (heel down, narrow) to 2.2 kHz (toe down, wide).
-- Per track, in the Track tab's section **Wah-wah**:
-  - **Play the score's wah-wah marks**, ticked by default: untick it for a track whose marks should stay silent.
-  - **Heel**, where the sweep starts (200 to 800 Hz), and **Sweep**, how far the toe takes it (1 to 3.5 octaves); **Cry Baby** sets both back (450 Hz, 2.3 octaves).
-  - It works while the song plays.
+- In the Track tab's section **Wah-wah**: the same editor, on the caret's beat (or the selected beats), changed in place, one Undo step a change; the red X removes the mark.
+- **Plugins > Wah-Wah Pedal…**, the pedal every track plays: **Heel**, where the sweep starts (200 to 800 Hz), and **Sweep**, how far the toe takes it (1 to 3.5 octaves); **Cry Baby** sets both back (450 Hz, 2.3 octaves). A song that is playing keeps the pedal it started with.
+- Every track plays its marks while the plugin is on.
 - On any track: guitars, basses, keys. It runs before the amp (the NAM plugin) and the equalizer, as a pedal in front of an amplifier, unless the Track tab moves it.
 - No latency, and nothing allocated while it plays. The pedal comes in and goes out over 10 ms, so nothing clicks.
 
 ## Where things are kept
 
 - The open or closed mark is the score's own: Guitar Pro files hold it, and OxiGuitar draws it with or without this plugin.
-- A mark's curve and Q are the plugin's data on that beat (`{"q": 6, "points": [[0, 0], [0.5, 100], [1, 50]]}`: time across the beat from 0 to 1, the pedal from 0, heel, to 100, toe). They follow the beat when it is copied or moved. No score format holds them, so OxiGuitar saves them in the `.oxg` file beside the song, with the track's section.
+- A mark's curve and Q are the plugin's data on that beat (`{"q": 6, "points": [[0, 0], [0.5, 100], [1, 50]]}`: time across the beat from 0 to 1, the pedal from 0, heel, to 100, toe). They follow the beat when it is copied or moved. No score format holds them, so OxiGuitar saves them in the `.oxg` file beside the song, with the score.
 
 ## How it uses OxiGuitar's plugin interface
 
@@ -32,7 +31,8 @@ Everything here is interface 3.0, and a plugin of yours can do the same ([the pl
 | --- | --- |
 | The palette's two buttons | `palette` on each tool of `manifest.json`: the section and a symbol of the music font |
 | The editor | A window view, `WahWindow` in `ui/wah.slint` (`src/editor.rs`), opened by the tools with `Host::set_view` and `Host::show_view`: two combo boxes, the grid and curve as Slint paths, a touch area for dragging, and its own OK and Cancel |
-| The Track tab's section | A track view, `WahSection` in `ui/wah.slint` (`src/section.rs`), that keeps its values with `Host::set_track_settings` |
+| The Track tab's section | A track view, `WahSection` in `ui/wah.slint` (`src/section.rs`), the window's `MarkEditor` on the caret's beat; it follows the `selection` and `score` events and writes with `Host::apply` |
+| The pedal | A window view, `PedalWindow` (`src/pedal.rs`), opened by the Plugins menu's tool; kept with `Host::set_settings` |
 | The caret's beat | `Host::selection` when a tool runs |
 | Writing the mark | `Host::score` and `Host::apply`: the mark is the beat's `effects.wah`, the curve and Q the plugin's entry in the beat's `plugins` |
 | Playing it | An effect with `follows_score`: `Effect::prepare` gets the track's marked beats as they play (`prepare.beats`), each with its marks and data (`src/curve.rs` makes one curve of them), and `Processor::process_at` the score's time with each block |

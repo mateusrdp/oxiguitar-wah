@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-// The wah-wah plugin's views (plugin interface 1.16): the Wah-Wah window
-// the palette's tools open, where a mark gets its curve and its Q, and the
-// Track tab's section "Wah-wah". The plugin sets every property
-// (src/editor.rs, src/section.rs) and hears what the user does.
+// The wah-wah plugin's views: the Wah-Wah window the palette's tools open,
+// where a mark gets its curve and its Q; the Track tab's section, the same
+// editor on the caret's beat (mateusrdp/oxiguitar#353); and the pedal's
+// window, Heel and Sweep for every track. The plugin sets every property
+// (src/editor.rs, src/section.rs, src/pedal.rs) and hears what the user
+// does. No hints or descriptions: the controls name themselves.
 
-import { Button, CheckBox, ComboBox, Palette, Slider } from "std-widgets.slint";
+import { Button, ComboBox, Palette, Slider } from "std-widgets.slint";
 
 // A point of the curve, in the drawing's pixels.
 export struct Spot {
@@ -36,15 +38,53 @@ component Choice {
     }
 }
 
-export component WahWindow inherits Window {
-    title: "Wah-Wah";
+// A button that is only its icon, with a tooltip.
+component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <color> tint: Palette.foreground;
+    in property <string> tip;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    background: touch.has-hover && root.enabled ? Palette.control-background.darker(0.15) : transparent;
+    accessible-role: button;
+    accessible-label: root.tip;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { root.clicked(); }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+    Image {
+        source: root.icon;
+        width: 18px;
+        height: 18px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        colorize: root.tint;
+        opacity: root.enabled ? 1 : 0.35;
+    }
+    Tooltip {
+        text: @markdown("\{root.tip}");
+    }
+}
+
+// The mark's kind, its Q and its curve on the grid. The drawing shrinks to
+// the room it has (a narrow Track tab) and keeps its proportions; the
+// plugin works in the drawing's own pixels, so the pointer is scaled back.
+// The children go on the Mark row's right (the section's Remove button).
+component MarkEditor {
+    in property <bool> can-mark: true;
     in property <[string]> kinds;
     in-out property <int> kind;
     in property <[string]> qs;
     in-out property <int> q;
     in property <bool> can-pick-q;
-    // The drawing's size, and its lines as SVG path commands: the grid's
-    // thin and thick lines, and the curve.
     in property <float> drawing-width: 404;
     in property <float> drawing-height: 264;
     in property <string> thin;
@@ -53,7 +93,123 @@ export component WahWindow inherits Window {
     in property <[Spot]> points;
     in property <Spot> toe;
     in property <Spot> heel;
-    // "For the 3 selected beats.", or empty.
+    callback kind-chosen(int);
+    callback q-chosen(int);
+    callback pressed(float, float);
+    callback dragged(float, float);
+    callback released();
+
+    VerticalLayout {
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 4px;
+            Choice {
+                title: "Mark";
+                options: root.kinds;
+                picked <=> root.kind;
+                enabled: root.can-mark;
+                chosen(i) => { root.kind-chosen(i); }
+            }
+            @children
+        }
+        Choice {
+            title: "Sharpness";
+            options: root.qs;
+            picked <=> root.q;
+            enabled: root.can-pick-q;
+            chosen(i) => { root.q-chosen(i); }
+        }
+        HorizontalLayout {
+            alignment: start;
+            drawing := Rectangle {
+                // Drawing pixels per logical pixel's worth of room.
+                property <float> k: self.width / (root.drawing-width * 1px);
+                min-width: 160px;
+                preferred-width: root.drawing-width * 1px;
+                max-width: root.drawing-width * 1px;
+                height: self.width * root.drawing-height / root.drawing-width;
+                opacity: root.can-mark ? 1 : 0.35;
+                Path {
+                    width: 100%;
+                    height: 100%;
+                    viewbox-width: root.drawing-width;
+                    viewbox-height: root.drawing-height;
+                    commands: root.thin;
+                    stroke: Palette.foreground.transparentize(70%);
+                    stroke-width: 0.5px;
+                }
+                Path {
+                    width: 100%;
+                    height: 100%;
+                    viewbox-width: root.drawing-width;
+                    viewbox-height: root.drawing-height;
+                    commands: root.thick;
+                    stroke: Palette.foreground.transparentize(50%);
+                    stroke-width: 1px;
+                }
+                Path {
+                    width: 100%;
+                    height: 100%;
+                    viewbox-width: root.drawing-width;
+                    viewbox-height: root.drawing-height;
+                    commands: root.curve;
+                    stroke: Palette.accent-background;
+                    stroke-width: 2px;
+                }
+                for p in root.points: Rectangle {
+                    x: p.x * drawing.k * 1px - 4px;
+                    y: p.y * drawing.k * 1px - 4px;
+                    width: 8px;
+                    height: 8px;
+                    background: Palette.accent-background;
+                }
+                Text {
+                    x: root.toe.x * drawing.k * 1px - self.width;
+                    y: root.toe.y * drawing.k * 1px - self.height / 2;
+                    text: "Toe";
+                    font-size: 11px;
+                    opacity: 0.7;
+                }
+                Text {
+                    x: root.heel.x * drawing.k * 1px - self.width;
+                    y: root.heel.y * drawing.k * 1px - self.height / 2;
+                    text: "Heel";
+                    font-size: 11px;
+                    opacity: 0.7;
+                }
+                TouchArea {
+                    enabled: root.can-mark;
+                    pointer-event(e) => {
+                        if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                            root.pressed(self.mouse-x / 1px / drawing.k, self.mouse-y / 1px / drawing.k);
+                        } else if (e.button == PointerEventButton.left && e.kind == PointerEventKind.up) {
+                            root.released();
+                        }
+                    }
+                    moved => { root.dragged(self.mouse-x / 1px / drawing.k, self.mouse-y / 1px / drawing.k); }
+                }
+            }
+        }
+    }
+}
+
+export component WahWindow inherits Window {
+    title: "Wah-Wah";
+    in property <bool> can-mark: true;
+    in property <[string]> kinds;
+    in-out property <int> kind;
+    in property <[string]> qs;
+    in-out property <int> q;
+    in property <bool> can-pick-q;
+    in property <float> drawing-width: 404;
+    in property <float> drawing-height: 264;
+    in property <string> thin;
+    in property <string> thick;
+    in property <string> curve;
+    in property <[Spot]> points;
+    in property <Spot> toe;
+    in property <Spot> heel;
+    // "3 beats", or empty for one.
     in property <string> beats;
     callback kind-chosen(int);
     callback q-chosen(int);
@@ -68,89 +224,35 @@ export component WahWindow inherits Window {
     VerticalLayout {
         padding: 12px;
         spacing: 8px;
-        Choice {
-            title: "Mark";
-            options: root.kinds;
-            picked <=> root.kind;
-            chosen(i) => { root.kind-chosen(i); }
-        }
-        Choice {
-            title: "Sharpness";
-            options: root.qs;
-            picked <=> root.q;
-            enabled: root.can-pick-q;
-            chosen(i) => { root.q-chosen(i); }
-        }
-        HorizontalLayout {
-            alignment: start;
-            Rectangle {
-                width: root.drawing-width * 1px;
-                height: root.drawing-height * 1px;
-                Path {
-                    viewbox-width: root.drawing-width;
-                    viewbox-height: root.drawing-height;
-                    commands: root.thin;
-                    stroke: Palette.foreground.transparentize(70%);
-                    stroke-width: 0.5px;
-                }
-                Path {
-                    viewbox-width: root.drawing-width;
-                    viewbox-height: root.drawing-height;
-                    commands: root.thick;
-                    stroke: Palette.foreground.transparentize(50%);
-                    stroke-width: 1px;
-                }
-                Path {
-                    viewbox-width: root.drawing-width;
-                    viewbox-height: root.drawing-height;
-                    commands: root.curve;
-                    stroke: Palette.accent-background;
-                    stroke-width: 2px;
-                }
-                for p in root.points: Rectangle {
-                    x: (p.x - 4) * 1px;
-                    y: (p.y - 4) * 1px;
-                    width: 8px;
-                    height: 8px;
-                    background: Palette.accent-background;
-                }
-                Text {
-                    x: root.toe.x * 1px - self.width;
-                    y: root.toe.y * 1px - self.height / 2;
-                    text: "Toe";
-                    font-size: 11px;
-                    opacity: 0.7;
-                }
-                Text {
-                    x: root.heel.x * 1px - self.width;
-                    y: root.heel.y * 1px - self.height / 2;
-                    text: "Heel";
-                    font-size: 11px;
-                    opacity: 0.7;
-                }
-                TouchArea {
-                    pointer-event(e) => {
-                        if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
-                            root.pressed(self.mouse-x / 1px, self.mouse-y / 1px);
-                        } else if (e.button == PointerEventButton.left && e.kind == PointerEventKind.up) {
-                            root.released();
-                        }
-                    }
-                    moved => { root.dragged(self.mouse-x / 1px, self.mouse-y / 1px); }
-                }
-            }
-        }
-        Text {
-            text: "Drag the points: the pedal across the beat.";
-            opacity: 0.7;
-        }
-        if root.beats != "": Text {
-            text: root.beats;
-            opacity: 0.7;
+        MarkEditor {
+            can-mark: root.can-mark;
+            kinds: root.kinds;
+            kind <=> root.kind;
+            qs: root.qs;
+            q <=> root.q;
+            can-pick-q: root.can-pick-q;
+            drawing-width: root.drawing-width;
+            drawing-height: root.drawing-height;
+            thin: root.thin;
+            thick: root.thick;
+            curve: root.curve;
+            points: root.points;
+            toe: root.toe;
+            heel: root.heel;
+            kind-chosen(i) => { root.kind-chosen(i); }
+            q-chosen(i) => { root.q-chosen(i); }
+            pressed(x, y) => { root.pressed(x, y); }
+            dragged(x, y) => { root.dragged(x, y); }
+            released => { root.released(); }
         }
         HorizontalLayout {
-            alignment: end;
             spacing: 8px;
+            Text {
+                text: root.beats;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                opacity: 0.7;
+            }
             Button {
                 text: "OK";
                 primary: true;
@@ -164,13 +266,68 @@ export component WahWindow inherits Window {
     }
 }
 
+// The Track tab's section: the window's editor on the caret's beat, and
+// Remove. Every change is written at once (src/section.rs).
+export component WahSection {
+    in property <bool> can-mark;
+    in property <[string]> kinds;
+    in-out property <int> kind;
+    in property <[string]> qs;
+    in-out property <int> q;
+    in property <bool> can-pick-q;
+    in property <float> drawing-width: 404;
+    in property <float> drawing-height: 264;
+    in property <string> thin;
+    in property <string> thick;
+    in property <string> curve;
+    in property <[Spot]> points;
+    in property <Spot> toe;
+    in property <Spot> heel;
+    in property <string> beats;
+    in property <bool> can-remove;
+    callback kind-chosen(int);
+    callback q-chosen(int);
+    callback pressed(float, float);
+    callback dragged(float, float);
+    callback released();
+    callback remove();
+
+    MarkEditor {
+        can-mark: root.can-mark;
+        kinds: root.kinds;
+        kind <=> root.kind;
+        qs: root.qs;
+        q <=> root.q;
+        can-pick-q: root.can-pick-q;
+        drawing-width: root.drawing-width;
+        drawing-height: root.drawing-height;
+        thin: root.thin;
+        thick: root.thick;
+        curve: root.curve;
+        points: root.points;
+        toe: root.toe;
+        heel: root.heel;
+        kind-chosen(i) => { root.kind-chosen(i); }
+        q-chosen(i) => { root.q-chosen(i); }
+        pressed(x, y) => { root.pressed(x, y); }
+        dragged(x, y) => { root.dragged(x, y); }
+        released => { root.released(); }
+        IconButton {
+            icon: @image-url("icons/remove.svg");
+            tint: #e5484d;
+            tip: "Remove";
+            enabled: root.can-remove;
+            clicked => { root.remove(); }
+        }
+    }
+}
+
 component Level {
     in property <string> title;
     in-out property <float> value;
     in property <float> minimum;
     in property <float> maximum;
     in property <string> shown;
-    in property <bool> enabled;
     callback slid(float);
     HorizontalLayout {
         spacing: 8px;
@@ -182,21 +339,23 @@ component Level {
         Slider {
             minimum: root.minimum;
             maximum: root.maximum;
-            enabled: root.enabled;
             value <=> root.value;
             released(v) => { root.slid(v); }
         }
         Text {
             text: root.shown;
-            min-width: 140px;
+            min-width: 96px;
             vertical-alignment: center;
             opacity: 0.7;
         }
     }
 }
 
-export component WahSection {
-    in-out property <bool> on;
+// The pedal every track plays (Plugins > Wah-Wah Pedal…): kept with OK,
+// forgotten with Cancel.
+export component PedalWindow inherits Window {
+    title: "Wah-Wah Pedal";
+    preferred-width: 420px;
     in-out property <float> heel;
     in property <float> heel-minimum;
     in property <float> heel-maximum;
@@ -206,25 +365,21 @@ export component WahSection {
     in property <float> sweep-maximum;
     in property <string> sweep-text;
     in property <bool> can-reset;
-    callback switched(bool);
     callback heel-slid(float);
     callback sweep-slid(float);
     callback cry-baby();
+    callback ok();
+    callback cancel();
 
     VerticalLayout {
-        spacing: 6px;
-        CheckBox {
-            text: "Play the score's wah-wah marks";
-            checked <=> root.on;
-            toggled => { root.switched(self.checked); }
-        }
+        padding: 12px;
+        spacing: 8px;
         Level {
             title: "Heel";
             value <=> root.heel;
             minimum: root.heel-minimum;
             maximum: root.heel-maximum;
             shown: root.heel-text;
-            enabled: root.on;
             slid(v) => { root.heel-slid(v); }
         }
         Level {
@@ -233,15 +388,24 @@ export component WahSection {
             minimum: root.sweep-minimum;
             maximum: root.sweep-maximum;
             shown: root.sweep-text;
-            enabled: root.on;
             slid(v) => { root.sweep-slid(v); }
         }
         HorizontalLayout {
-            alignment: start;
+            spacing: 8px;
             Button {
                 text: "Cry Baby";
                 enabled: root.can-reset;
                 clicked => { root.cry-baby(); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Button {
+                text: "OK";
+                primary: true;
+                clicked => { root.ok(); }
+            }
+            Button {
+                text: "Cancel";
+                clicked => { root.cancel(); }
             }
         }
     }

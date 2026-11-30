@@ -25,18 +25,19 @@ To change a mark later, select its beat and click either wah tool again.
 
 Press Play. An open mark takes the pedal from heel to toe, a closed mark takes it back, and marks that alternate rock it back and forth. On beats with no mark the pedal is off. It works on any track, and sits before the amp and the equalizer, like a pedal in front of an amplifier.
 
-## Tune the pedal for a track
+## Change a mark from the Track tab
 
-On the **Track** tab, the **Wah-wah** section sets up the pedal for the track you are in:
+On the **Track** tab, the **Wah-wah** section is the same editor, on the beat the caret is on (or the selected beats). Every change goes straight into the score, one Undo step at a time. Pick a mark on a beat that has none to add one. The red X removes the mark.
 
-![The Wah-wah section: Play the score's wah-wah marks ticked, Heel at 450 Hz, Sweep at 2.3 octaves to 2.2 kHz, and a Cry Baby button](images/wah-section.png)
+## Tune the pedal
 
-- **Play the score's wah-wah marks**: untick it to keep this track's marks silent, for instance to hear a part dry.
+**Plugins > Wah-Wah Pedal…** sets up the pedal every track plays:
+
 - **Heel**: where the sweep starts, 200 to 800 Hz.
 - **Sweep**: how far the toe takes it, 1 to 3.5 octaves.
 - **Cry Baby** puts both back to a Cry Baby's (450 Hz, 2.3 octaves).
 
-These work while the song plays.
+OK keeps them for every song; Cancel forgets them. A song that is playing keeps the pedal it started with.
 
 ## Good to know
 
