@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-30
+
 ### Changed
 
 - **The Track tab's Wah-wah section is the mark editor** (mateusrdp/oxiguitar#353): the Wah-Wah window's mark and Q lists and its curve, on the caret's beat or the selected beats, written as they change (one Undo step each), and a red X that removes the mark. The lists lost their "Mark" and "Sharpness" captions, and the marks are Off, Open and Close (were "No wah-wah", "Open wah-wah", "Closed wah-wah") and the window its hint line; it says "3 beats" for a selection. The drawing shrinks to the room it has.
