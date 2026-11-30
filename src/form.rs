@@ -20,8 +20,9 @@ pub const COLUMNS: i32 = 12;
 /// The grid's rows above the heel: tenths of the pedal's way.
 pub const ROWS: i32 = 10;
 
-/// The kinds offered, "No wah-wah" first.
-pub const KINDS: [&str; 3] = ["No wah-wah", "Open wah-wah", "Closed wah-wah"];
+/// The kinds offered, "Off" (no mark) first (mateusrdp/oxiguitar#353:
+/// the section's title says wah-wah already).
+pub const KINDS: [&str; 3] = ["Off", "Open", "Close"];
 
 /// The Qs offered.
 pub const QS: [f64; 9] = [1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0];
@@ -93,7 +94,26 @@ impl Form {
         }
     }
 
-    /// A kind picked: its own curve, or none for "No wah-wah". The Q
+    /// No mark: "Off", the Cry Baby's Q, no curve, nothing to apply.
+    /// What the Track tab's section shows on a beat without a mark.
+    pub fn none() -> Form {
+        Form {
+            kind: 0,
+            points: Vec::new(),
+            changed: false,
+            ..Form::open(None, Wah::Open)
+        }
+    }
+
+    /// A beat's mark as it is (`here`), or [`Form::none`] without one.
+    pub fn of(here: Option<(Wah, Option<Shape>)>) -> Form {
+        match here {
+            Some(_) => Form::open(here, Wah::Open),
+            None => Form::none(),
+        }
+    }
+
+    /// A kind picked: its own curve, or none for "Off". The Q
     /// stays.
     pub fn pick_kind(&mut self, kind: usize) {
         if kind >= KINDS.len() {
@@ -246,7 +266,7 @@ mod tests {
     #[test]
     fn a_new_mark_opens_on_the_kind_asked_for_ready_to_apply() {
         let form = Form::open(None, Wah::Open);
-        assert_eq!(KINDS[form.kind], "Open wah-wah");
+        assert_eq!(KINDS[form.kind], "Open");
         assert!(form.changed);
         assert_eq!(q_names()[form.q], "Q 4 (Cry Baby)");
         // From the heel to the toe over the beat's first half, then held.
@@ -262,7 +282,7 @@ mod tests {
             q: 8.0,
         };
         let mut form = Form::open(Some((Wah::Closed, Some(shape.clone()))), Wah::Open);
-        assert_eq!(KINDS[form.kind], "Closed wah-wah");
+        assert_eq!(KINDS[form.kind], "Close");
         assert!(!form.changed);
         assert_eq!(q_names()[form.q], "Q 8");
         assert_eq!(form.mark(), Some((Wah::Closed, Some(shape))));

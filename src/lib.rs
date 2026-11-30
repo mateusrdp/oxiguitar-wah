@@ -14,9 +14,11 @@
 //!   pedal's curve through the song.
 //! - `wah` is the pedal: Julius O. Smith's digital Cry Baby, our own code
 //!   from its formulas, no latency.
-//! - `settings` is a track's choice (on or off, the pedal's make), and
-//!   `section` shows it in the Track tab.
-//! - `ui/wah.slint` draws the window and the section.
+//! - `settings` is the pedal's make, one for every track, kept in the
+//!   plugin's settings; `pedal` is its window (Plugins > Wah-Wah Pedal…).
+//! - `section` is the Track tab's section: the window's mark editor on the
+//!   caret's beat.
+//! - `ui/wah.slint` draws the windows and the section.
 //!
 //! OxiGuitar knows none of this: it places the tools the manifest
 //! declares, shows the plugin's views, carries what the plugin keeps on beats and
@@ -27,13 +29,12 @@ use std::sync::Arc;
 
 use oxiguitar_plugin::audio::PrepareEffect;
 use oxiguitar_plugin::score::Wah as Mark;
-use oxiguitar_plugin::{
-    Effect, Error, Host, Plugin, Processor, Tool, TrackView, Ui, Update, Value,
-};
+use oxiguitar_plugin::{Effect, Error, Event, Host, Plugin, Processor, Tool, TrackView, Ui, Value};
 
 pub mod curve;
 pub mod editor;
 pub mod form;
+pub mod pedal;
 pub mod section;
 pub mod settings;
 pub mod shape;
@@ -54,6 +55,7 @@ pub struct WahPlugin {
     open: editor::MarkTool,
     closed: editor::MarkTool,
     editor: editor::Editor,
+    pedal: pedal::PedalTool,
     section: section::Section,
 }
 
@@ -72,6 +74,10 @@ impl Plugin for WahPlugin {
                 host: host.clone(),
                 shared,
             },
+            pedal: pedal::PedalTool {
+                pedals: Arc::new(pedal::Pedals::new(&host)),
+                host: host.clone(),
+            },
             section: section::Section::new(host.clone()),
         })
     }
@@ -84,7 +90,17 @@ impl Plugin for WahPlugin {
         match id {
             "open" => Some(&self.open),
             "closed" => Some(&self.closed),
+            pedal::WINDOW => Some(&self.pedal),
             _ => None,
+        }
+    }
+
+    /// The section follows the selection and the score.
+    fn event(&self, event: &Event) {
+        if let Err(e) = self.section.event(event) {
+            self.editor
+                .host
+                .notify(oxiguitar_plugin::Level::Warning, e.to_string());
         }
     }
 
@@ -95,9 +111,9 @@ impl Plugin for WahPlugin {
 
 /// The window and the section (`ui/wah.slint`).
 impl Ui for WahPlugin {
-    fn shown(&self, view: &str, track: Option<&TrackView>) -> Result<(), Error> {
+    fn shown(&self, view: &str, _track: Option<&TrackView>) -> Result<(), Error> {
         match view {
-            SECTION => self.section.shown(track),
+            SECTION => self.section.shown(),
             editor::DIALOG => self
                 .editor
                 .host
@@ -109,6 +125,11 @@ impl Ui for WahPlugin {
     fn callback(&self, view: &str, callback: &str, args: Vec<Value>) -> Result<(), Error> {
         match (view, callback) {
             (SECTION, _) => self.section.callback(callback, &args),
+            (pedal::WINDOW, "ok" | "cancel") => {
+                self.pedal.finish(callback == "ok")?;
+                self.pedal.host.close_view(view)
+            }
+            (pedal::WINDOW, _) => self.pedal.on(callback, &args),
             (editor::DIALOG, "ok" | "cancel") => {
                 self.editor.finish(callback == "ok")?;
                 self.editor.host.close_view(view)
@@ -131,6 +152,7 @@ impl Ui for WahPlugin {
     fn closed(&self, view: &str, _accepted: bool) -> Result<(), Error> {
         match view {
             editor::DIALOG => self.editor.finish(false),
+            pedal::WINDOW => self.pedal.finish(false),
             _ => Ok(()),
         }
     }
@@ -138,28 +160,18 @@ impl Ui for WahPlugin {
 
 impl Effect for WahPlugin {
     /// The pedal follows the wah-wah marks among `prepare.beats`; without
-    /// them there is nothing to play, and the track passes untouched.
+    /// them there is nothing to play, and the track passes untouched. Every
+    /// track has the pedal while the plugin is on (mateusrdp/oxiguitar#353).
     fn prepare(&self, prepare: &PrepareEffect) -> Result<Box<dyn Processor>, Error> {
-        let track = settings::Track::from_text(&prepare.track.settings);
         Ok(Box::new(Wah {
-            on: track.on,
             curve: curve::Curve::of(&prepare.beats, ID),
-            pedal: wah::Pedal::new(track.voice(), f64::from(prepare.rate)),
+            pedal: wah::Pedal::new(self.pedal.pedals.kept().voice(), f64::from(prepare.rate)),
         }))
-    }
-
-    /// The track's new settings while the song plays: the pedal on or
-    /// off, and its make, which it glides to.
-    fn update(&self, prepare: &PrepareEffect, _previous: &str) -> Result<Option<Update>, Error> {
-        Ok(Some(Update::new(settings::Track::from_text(
-            &prepare.track.settings,
-        ))))
     }
 }
 
 /// A track through its pedal.
 struct Wah {
-    on: bool,
     curve: curve::Curve,
     pedal: wah::Pedal,
 }
@@ -172,21 +184,13 @@ impl Processor for Wah {
     }
 
     fn process_at(&mut self, left: &mut [f32], right: &mut [f32], time: f64, step: f64) {
-        // The score isn't playing, the track's pedal is off, or it has no
-        // mark: as above.
-        if step == 0.0 || !self.on || self.curve.is_empty() {
+        // The score isn't playing, or the track has no mark: as above.
+        if step == 0.0 || self.curve.is_empty() {
             return self.process(left, right);
         }
         let curve = &self.curve;
         self.pedal
             .process(left, right, |frame| curve.at(time + frame as f64 * step));
-    }
-
-    fn apply(&mut self, update: &mut Update) {
-        if let Some(track) = update.get::<settings::Track>() {
-            self.on = track.on;
-            self.pedal.set_voice(track.voice());
-        }
     }
 }
 
@@ -295,28 +299,23 @@ mod tests {
         assert_eq!(run(&mut none, true).0, dry);
     }
 
+    /// The pedal is every track's: a track that 0.5 saved with its pedal
+    /// off, or with a make of its own, plays the shared pedal.
     #[test]
-    fn a_track_whose_pedal_is_off_passes_untouched_and_follows_the_section_live() {
+    fn every_track_plays_the_shared_pedal() {
         let wah = plugin();
-        let mut p = wah.prepare(&following(r#"{"on": false}"#)).unwrap();
-        let (dry, _) = run(&mut p, false);
-        assert_eq!(run(&mut p, true).0, dry);
-        // Switched on while the song plays, with another make.
-        let mut u = wah
-            .update(&prepared(r#"{"on": true, "heel": 300}"#), "{}")
-            .unwrap()
+        let mut shared = wah.prepare(&following("{}")).unwrap();
+        let mut old = wah
+            .prepare(&following(r#"{"on": false, "heel": 300}"#))
             .unwrap();
-        p.apply(&mut u);
-        let wet = run(&mut p, true).0;
-        assert_ne!(wet, dry);
-        let mut cry_baby = wah.prepare(&following("{}")).unwrap();
-        assert_ne!(run(&mut cry_baby, true).0, wet);
+        assert_eq!(run(&mut old, true).0, run(&mut shared, true).0);
     }
 
     #[test]
     fn the_tools_and_the_views_are_the_manifest_s() {
         let wah = plugin();
         assert!(wah.tool("open").is_some() && wah.tool("closed").is_some());
+        assert!(wah.tool("pedal").is_some());
         assert!(wah.tool("other").is_none());
         assert!(wah.ui().is_some());
         // With no score open a tool says so and opens nothing.
@@ -357,11 +356,25 @@ mod tests {
             assert!(window.callbacks.iter().any(|c| c == name), "{name}");
         }
         let section = component("WahSection");
-        for (name, _) in section::properties(&Default::default()) {
+        for (name, _) in section::properties(None, 0) {
             assert!(section.properties.contains(&name), "{name}");
         }
-        for name in ["switched", "heel-slid", "sweep-slid", "cry-baby"] {
+        for name in [
+            "kind-chosen",
+            "q-chosen",
+            "pressed",
+            "dragged",
+            "released",
+            "remove",
+        ] {
             assert!(section.callbacks.iter().any(|c| c == name), "{name}");
+        }
+        let pedal = component("PedalWindow");
+        for (name, _) in pedal::properties(Default::default()) {
+            assert!(pedal.properties.contains(&name), "{name}");
+        }
+        for name in ["heel-slid", "sweep-slid", "cry-baby", "ok", "cancel"] {
+            assert!(pedal.callbacks.iter().any(|c| c == name), "{name}");
         }
     }
 }

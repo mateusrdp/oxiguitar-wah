@@ -10,6 +10,9 @@
 //! when that beat has none, and leaves the rest to the window. OK writes
 //! the mark and its shape on every one of those beats that has notes, as
 //! one change the user can undo.
+//!
+//! The Track tab's section draws the same editor (`MarkEditor` in the
+//! Slint file), so [`mark_properties`] and [`on_form`] serve both.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -34,7 +37,7 @@ const CELL_W: f32 = 30.0;
 const CELL_H: f32 = 24.0;
 
 /// A beat's place in the score: track, staff, bar, voice, beat.
-type Place = [usize; 5];
+pub type Place = [usize; 5];
 
 /// What the tools and the editor share.
 #[derive(Debug, Default)]
@@ -54,8 +57,8 @@ impl Shared {
     }
 }
 
-/// The beats a selection names, in the score as it is.
-fn places(score: &Score, selection: &Selection) -> Vec<Place> {
+/// The beats a selection names that take a mark, in the score as it is.
+pub fn places(score: &Score, selection: &Selection) -> Vec<Place> {
     let index = |i: u32| i as usize;
     let mut out = Vec::new();
     match *selection {
@@ -129,7 +132,8 @@ fn places(score: &Score, selection: &Selection) -> Vec<Place> {
     out
 }
 
-fn beat_at(score: &Score, [t, s, bar, v, b]: Place) -> Option<&Beat> {
+/// The beat at `place`, if the score has it.
+pub fn beat_at(score: &Score, [t, s, bar, v, b]: Place) -> Option<&Beat> {
     score
         .tracks
         .get(t)?
@@ -159,7 +163,7 @@ fn beat_at_mut(score: &mut Score, [t, s, bar, v, b]: Place) -> Option<&mut Beat>
 
 /// A wah-wah mark goes on a beat that sounds: one with notes, not a rest
 /// nor a grace beat.
-fn takes_a_mark(beat: &Beat) -> bool {
+pub fn takes_a_mark(beat: &Beat) -> bool {
     beat.kind == BeatKind::Notes && beat.grace.is_none()
 }
 
@@ -270,13 +274,11 @@ fn grid() -> (String, String) {
     (thin.trim_end().into(), thick.trim_end().into())
 }
 
-/// What the window shows: the form being edited, or nothing to edit.
-pub fn properties(shared: &Shared) -> Vec<(String, Value)> {
-    let state = shared.state();
-    let (count, form) = match &state.editing {
-        Some((places, form)) => (places.len(), form.clone()),
-        None => (0, Form::open(None, Wah::Open)),
-    };
+/// What the mark editor shows of `form` (none: a beat that takes no
+/// mark), for `count` beats: the kind, the Q, and the curve on its grid.
+pub fn mark_properties(form: Option<&Form>, count: usize) -> Vec<(String, Value)> {
+    let can_mark = form.is_some();
+    let form = form.cloned().unwrap_or_else(Form::none);
     let strings = |v: Vec<String>| Value::List(v.into_iter().map(Value::String).collect());
     let at = |p: &crate::form::Point| (x(p.col as f32), y(p.row as f32));
     let mut curve = String::new();
@@ -286,6 +288,7 @@ pub fn properties(shared: &Shared) -> Vec<(String, Value)> {
     }
     let (thin, thick) = grid();
     vec![
+        ("can-mark".into(), Value::Bool(can_mark)),
         (
             "kinds".into(),
             strings(KINDS.iter().map(|k| (*k).to_owned()).collect()),
@@ -293,7 +296,7 @@ pub fn properties(shared: &Shared) -> Vec<(String, Value)> {
         ("kind".into(), Value::Number(form.kind as f64)),
         ("qs".into(), strings(q_names())),
         ("q".into(), Value::Number(form.q as f64)),
-        ("can-pick-q".into(), Value::Bool(form.kind != 0)),
+        ("can-pick-q".into(), Value::Bool(can_mark && form.kind != 0)),
         ("drawing-width".into(), Value::Number(f64::from(WIDTH))),
         ("drawing-height".into(), Value::Number(f64::from(HEIGHT))),
         ("thin".into(), Value::String(thin)),
@@ -316,12 +319,22 @@ pub fn properties(shared: &Shared) -> Vec<(String, Value)> {
         (
             "beats".into(),
             Value::String(if count > 1 {
-                format!("For the {count} selected beats.")
+                format!("{count} beats")
             } else {
                 String::new()
             }),
         ),
     ]
+}
+
+/// What the window shows: the form being edited, or nothing to edit.
+pub fn properties(shared: &Shared) -> Vec<(String, Value)> {
+    let state = shared.state();
+    let (count, form) = match &state.editing {
+        Some((places, form)) => (places.len(), form.clone()),
+        None => (0, Form::open(None, Wah::Open)),
+    };
+    mark_properties(Some(&form), count)
 }
 
 fn number(args: &[Value], i: usize) -> Option<f32> {
@@ -331,41 +344,73 @@ fn number(args: &[Value], i: usize) -> Option<f32> {
     }
 }
 
+/// A callback of the mark editor on `form`: the form follows the choices
+/// and the pointer. `false` when nothing changed that shows.
+pub fn on_form(form: &mut Form, callback: &str, args: &[Value]) -> bool {
+    let index = number(args, 0).filter(|i| *i >= 0.0).map(|i| i as usize);
+    let grid = || {
+        let (px, py) = (number(args, 0)?, number(args, 1)?);
+        Some(((px - LEFT) / CELL_W, ROWS as f32 - (py - TOP) / CELL_H))
+    };
+    let before = form.clone();
+    match callback {
+        "kind-chosen" => index.into_iter().for_each(|i| form.pick_kind(i)),
+        "q-chosen" => index.into_iter().for_each(|i| form.pick_q(i)),
+        "pressed" => {
+            if let Some((col, row)) = grid() {
+                form.press(col, row);
+            }
+            return false;
+        }
+        "dragged" => {
+            if let Some((col, row)) = grid() {
+                form.drag(col, row);
+            }
+        }
+        "released" => {
+            form.release();
+            return false;
+        }
+        _ => return false,
+    }
+    form.points != before.points || form.kind != before.kind || form.q != before.q
+}
+
+/// Writes `mark` (or none) on the beats at `places` that take one, as one
+/// change named Wah-Wah. An error when none of them is there any more.
+pub fn write_marks(
+    host: &Host,
+    places: &[Place],
+    mark: Option<&(Wah, Option<Shape>)>,
+) -> Result<(), Error> {
+    let Some((revision, mut score)) = host.score()? else {
+        return Ok(());
+    };
+    let mut any = false;
+    for place in places {
+        if let Some(beat) = beat_at_mut(&mut score, *place).filter(|b| takes_a_mark(b)) {
+            set_mark(beat, mark);
+            any = true;
+        }
+    }
+    if !any {
+        return Err(Error::new(
+            ErrorKind::Failed,
+            "the beats the editor was opened for are no longer there",
+        ));
+    }
+    host.apply(revision, "Wah-Wah", score)
+}
+
 impl Editor {
-    /// A callback of the window but OK and Cancel: the form follows the
-    /// choices and the pointer. `false` when nothing changed that shows.
+    /// A callback of the window but OK and Cancel. `false` when nothing
+    /// changed that shows.
     pub fn on(&self, callback: &str, args: &[Value]) -> bool {
         let mut state = self.shared.state();
-        let Some((_, form)) = &mut state.editing else {
-            return false;
-        };
-        let index = number(args, 0).filter(|i| *i >= 0.0).map(|i| i as usize);
-        let grid = || {
-            let (px, py) = (number(args, 0)?, number(args, 1)?);
-            Some(((px - LEFT) / CELL_W, ROWS as f32 - (py - TOP) / CELL_H))
-        };
-        let before = form.clone();
-        match callback {
-            "kind-chosen" => index.into_iter().for_each(|i| form.pick_kind(i)),
-            "q-chosen" => index.into_iter().for_each(|i| form.pick_q(i)),
-            "pressed" => {
-                if let Some((col, row)) = grid() {
-                    form.press(col, row);
-                }
-                return false;
-            }
-            "dragged" => {
-                if let Some((col, row)) = grid() {
-                    form.drag(col, row);
-                }
-            }
-            "released" => {
-                form.release();
-                return false;
-            }
-            _ => return false,
+        match &mut state.editing {
+            Some((_, form)) => on_form(form, callback, args),
+            None => false,
         }
-        *form != before
     }
 
     /// OK (`ok`) writes the mark on the beats the window is for, as one
@@ -377,24 +422,7 @@ impl Editor {
         if !ok || !form.changed {
             return Ok(());
         }
-        let Some((revision, mut score)) = self.host.score()? else {
-            return Ok(());
-        };
-        let mark = form.mark();
-        let mut any = false;
-        for place in places {
-            if let Some(beat) = beat_at_mut(&mut score, place).filter(|b| takes_a_mark(b)) {
-                set_mark(beat, mark.as_ref());
-                any = true;
-            }
-        }
-        if !any {
-            return Err(Error::new(
-                ErrorKind::Failed,
-                "the beats the editor was opened for are no longer there",
-            ));
-        }
-        self.host.apply(revision, "Wah-Wah", score)
+        write_marks(&self.host, &places, form.mark().as_ref())
     }
 }
 
@@ -524,10 +552,7 @@ mod tests {
         let p = properties(&shared);
         assert_eq!(get(&p, "kind"), &Value::Number(1.0));
         assert_eq!(get(&p, "can-pick-q"), &Value::Bool(true));
-        assert_eq!(
-            get(&p, "beats"),
-            &Value::String("For the 2 selected beats.".into())
-        );
+        assert_eq!(get(&p, "beats"), &Value::String("2 beats".into()));
         // The curve from the heel to the toe, and its four points.
         assert_eq!(
             get(&p, "curve"),
@@ -551,7 +576,7 @@ mod tests {
         let shape = made.1.unwrap();
         assert_eq!(shape.q, 6.0);
         assert_eq!(shape.points.last(), Some(&(1.0, 50.0)));
-        // No wah-wah: no curve, and no Q to pick.
+        // Off: no curve, and no Q to pick.
         assert!(editor.on("kind-chosen", &[Value::Number(0.0)]));
         let p = properties(&shared);
         assert_eq!(get(&p, "curve"), &Value::String(String::new()));
