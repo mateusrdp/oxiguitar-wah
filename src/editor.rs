@@ -576,7 +576,7 @@ mod tests {
         let shape = made.1.unwrap();
         assert_eq!(shape.q, 6.0);
         assert_eq!(shape.points.last(), Some(&(1.0, 50.0)));
-        // No wah-wah: no curve, and no Q to pick.
+        // Off: no curve, and no Q to pick.
         assert!(editor.on("kind-chosen", &[Value::Number(0.0)]));
         let p = properties(&shared);
         assert_eq!(get(&p, "curve"), &Value::String(String::new()));

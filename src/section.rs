@@ -232,7 +232,7 @@ mod tests {
         assert_eq!(get(&p, "can-mark"), &Value::Bool(true));
         assert_eq!(get(&p, "kind"), &Value::Number(1.0));
         assert_eq!(get(&p, "can-remove"), &Value::Bool(true));
-        // A beat without a mark: "No wah-wah", nothing to remove, no curve.
+        // A beat without a mark: "Off", nothing to remove, no curve.
         let (_, form) = mark_at(Some(&score), Some(&caret(1)));
         let p = properties(form.as_ref(), 1);
         assert_eq!(get(&p, "kind"), &Value::Number(0.0));
