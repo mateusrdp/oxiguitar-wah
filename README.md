@@ -25,7 +25,7 @@ Hear it: [two bars of chords, the second with open and closed marks](docs/sounds
 
 ## How it uses OxiGuitar's plugin interface
 
-Everything here is interface 3.0, and a plugin of yours can do the same ([the plugin guide](https://github.com/mateusrdp/oxiguitar/tree/develop/docs/plugins/src)):
+Everything here is interface 3.2, and a plugin of yours can do the same ([the plugin guide](https://github.com/mateusrdp/oxiguitar/tree/develop/docs/plugins/src)):
 
 | What | How |
 | --- | --- |
@@ -37,6 +37,7 @@ Everything here is interface 3.0, and a plugin of yours can do the same ([the pl
 | Writing the mark | `Host::score` and `Host::apply`: the mark is the beat's `effects.wah`, the curve and Q the plugin's entry in the beat's `plugins` |
 | Playing it | An effect with `follows_score`: `Effect::prepare` gets the track's marked beats as they play (`prepare.beats`), each with its marks and data (`src/curve.rs` makes one curve of them), and `Processor::process_at` the score's time with each block |
 | Before the amp | `order: 100` on the effect |
+| Automation | `options` schemas on the two mark tools and the pedal's, and a `hidden` tool `remove` (`src/automation.rs`): other plugins and OxiGuitar's command line write and remove marks and set the pedal without a window; places are read with the SDK's `automation::Where`, as the core's tools read them |
 
 ## How it makes its sound
 
