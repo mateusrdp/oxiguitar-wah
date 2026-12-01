@@ -39,6 +39,10 @@ On the **Track** tab, the **Wah-wah** section is the same editor, on the beat th
 
 OK keeps them for every song; Cancel forgets them. A song that is playing keeps the pedal it started with.
 
+## Let another plugin write the marks
+
+Other plugins, such as the AI assistant, can write and remove wah marks and set the pedal for you, through this plugin's tools: "an open wah on every beat of bar 5 of the lead guitar", "take the wahs off the solo", "a narrower pedal". They write exactly what the window would, and Edit, Undo takes each change back.
+
 ## Good to know
 
 - The open and closed marks are part of the score. Guitar Pro files keep them, and anyone opening the file sees them.

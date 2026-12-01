@@ -203,7 +203,12 @@ pub struct MarkTool {
 }
 
 impl Tool for MarkTool {
-    fn run(&self, _options: Option<&oxiguitar_plugin::serde_json::Value>) -> Result<String, Error> {
+    /// From the palette, the editor's window; run as told, the mark on
+    /// the beats the options name (`crate::automation::mark`).
+    fn run(&self, options: Option<&oxiguitar_plugin::serde_json::Value>) -> Result<String, Error> {
+        if let Some(options) = options {
+            return crate::automation::mark(&self.host, self.kind, options);
+        }
         let Some((_, score)) = self.host.score()? else {
             return Ok("No score is open.".into());
         };

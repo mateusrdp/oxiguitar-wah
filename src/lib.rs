@@ -16,6 +16,8 @@
 //!   from its formulas, no latency.
 //! - `settings` is the pedal's make, one for every track, kept in the
 //!   plugin's settings; `pedal` is its window (Plugins > Wah-Wah Pedal…).
+//! - `automation` runs the tools as told, for other plugins and the
+//!   command line, without a window (mateusrdp/oxiguitar-ai#26).
 //! - `section` is the Track tab's section: the window's mark editor on the
 //!   caret's beat.
 //! - `ui/wah.slint` draws the windows and the section.
@@ -31,6 +33,7 @@ use oxiguitar_plugin::audio::PrepareEffect;
 use oxiguitar_plugin::score::Wah as Mark;
 use oxiguitar_plugin::{Effect, Error, Event, Host, Plugin, Processor, Tool, TrackView, Ui, Value};
 
+pub mod automation;
 pub mod curve;
 pub mod editor;
 pub mod form;
@@ -56,6 +59,7 @@ pub struct WahPlugin {
     closed: editor::MarkTool,
     editor: editor::Editor,
     pedal: pedal::PedalTool,
+    remove: automation::Remove,
     section: section::Section,
 }
 
@@ -78,6 +82,7 @@ impl Plugin for WahPlugin {
                 pedals: Arc::new(pedal::Pedals::new(&host)),
                 host: host.clone(),
             },
+            remove: automation::Remove { host: host.clone() },
             section: section::Section::new(host.clone()),
         })
     }
@@ -91,6 +96,7 @@ impl Plugin for WahPlugin {
             "open" => Some(&self.open),
             "closed" => Some(&self.closed),
             pedal::WINDOW => Some(&self.pedal),
+            "remove" => Some(&self.remove),
             _ => None,
         }
     }
