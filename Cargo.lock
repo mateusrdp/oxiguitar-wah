@@ -566,7 +566,7 @@ dependencies = [
 
 [[package]]
 name = "oxiguitar-wah-plugin"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "oxiguitar-host",
  "oxiguitar-plugin",
