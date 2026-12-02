@@ -1,8 +1,8 @@
 {
-  "interface": "3.0",
+  "interface": "3.2",
   "id": "oxiguitar.wah",
   "name": "Wah-wah",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Wah-wah marks, written and played: the palette's wah tools with an editor for each mark's curve and Q, and a wah pedal (a Cry Baby by default) that the marks rock.",
   "authors": ["Mateus Rocha de Paula", "The OxiGuitar contributors"],
   "license": "GPL-3.0-or-later",
@@ -12,9 +12,14 @@
     { "id": "wah", "name": "Wah-wah", "follows_score": true, "order": 100 }
   ],
   "tools": [
-    { "id": "closed", "name": "Closed Wah-Wah", "description": "Puts a closed wah-wah mark on the caret's beat or the selected beats, and opens its window.", "palette": { "section": "Effects", "symbol": "U+E5E5" } },
-    { "id": "open", "name": "Open Wah-Wah", "description": "Puts an open wah-wah mark on the caret's beat or the selected beats, and opens its window.", "palette": { "section": "Effects", "symbol": "U+E5E7" } },
-    { "id": "pedal", "name": "Wah-Wah Pedal…", "description": "Sets the pedal every track plays: where its sweep starts and how far it goes.", "edits": false }
+    { "id": "closed", "name": "Closed Wah-Wah", "description": "Puts a closed wah-wah mark on the caret's beat or the selected beats, and opens its window.", "palette": { "section": "Effects", "symbol": "U+E5E5" },
+      "options": { "type": "object", "additionalProperties": false, "properties": { "where": { "type": "object", "description": "Where: track (number from 1, name or \"all\"), bars, beats (from 1, one or the first and last) and voice (1 to 4); the selection when absent", "properties": { "track": { "type": ["integer", "string"] }, "bars": { "type": ["integer", "array"] }, "beats": { "type": ["integer", "array"] }, "voice": { "type": "integer", "minimum": 1, "maximum": 4 } }, "additionalProperties": false }, "curve": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "description": "The pedal over the beat: [percent of the beat, pedal from 0 (heel) to 100 (toe)] points in time order; the kind's own rock when absent" }, "q": { "type": "number", "minimum": 1, "maximum": 16, "description": "The filter's Q, 4 by default" } } } },
+    { "id": "open", "name": "Open Wah-Wah", "description": "Puts an open wah-wah mark on the caret's beat or the selected beats, and opens its window.", "palette": { "section": "Effects", "symbol": "U+E5E7" },
+      "options": { "type": "object", "additionalProperties": false, "properties": { "where": { "type": "object", "description": "Where: track (number from 1, name or \"all\"), bars, beats (from 1, one or the first and last) and voice (1 to 4); the selection when absent", "properties": { "track": { "type": ["integer", "string"] }, "bars": { "type": ["integer", "array"] }, "beats": { "type": ["integer", "array"] }, "voice": { "type": "integer", "minimum": 1, "maximum": 4 } }, "additionalProperties": false }, "curve": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "description": "The pedal over the beat: [percent of the beat, pedal from 0 (heel) to 100 (toe)] points in time order; the kind's own rock when absent" }, "q": { "type": "number", "minimum": 1, "maximum": 16, "description": "The filter's Q, 4 by default" } } } },
+    { "id": "pedal", "name": "Wah-Wah Pedal…", "description": "Sets the pedal every track plays: where its sweep starts and how far it goes.", "edits": false,
+      "options": { "type": "object", "additionalProperties": false, "minProperties": 1, "properties": { "heel": { "type": "number", "minimum": 200, "maximum": 800, "description": "Where the sweep starts, Hz" }, "sweep": { "type": "number", "minimum": 1, "maximum": 3.5, "description": "How far it goes, octaves" }, "cry_baby": { "type": "boolean", "description": "true: a Cry Baby's again" } } } },
+    { "id": "remove", "name": "Remove Wah-Wah", "description": "Automation: takes the wah-wah marks off the beats named.", "hidden": true,
+      "options": { "type": "object", "additionalProperties": false, "properties": { "where": { "type": "object", "description": "Where: track (number from 1, name or \"all\"), bars, beats (from 1, one or the first and last) and voice (1 to 4); the selection when absent", "properties": { "track": { "type": ["integer", "string"] }, "bars": { "type": ["integer", "array"] }, "beats": { "type": ["integer", "array"] }, "voice": { "type": "integer", "minimum": 1, "maximum": 4 } }, "additionalProperties": false } } } }
   ],
   "ui": "ui/wah.slint",
   "views": [

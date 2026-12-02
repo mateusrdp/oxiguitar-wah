@@ -56,6 +56,18 @@ impl Pedals {
     pub fn kept(&self) -> Pedal {
         self.state().kept
     }
+
+    /// Keeps `p` in the plugin's settings as the pedal every track plays.
+    pub fn keep(&self, host: &Host, p: Pedal) -> Result<(), Error> {
+        if p == self.kept() {
+            return Ok(());
+        }
+        let mut map = host.settings().unwrap_or_default();
+        p.write(&mut map);
+        host.set_settings(&map)?;
+        self.state().kept = p;
+        Ok(())
+    }
 }
 
 /// What the window shows for `p`.
@@ -105,7 +117,12 @@ pub struct PedalTool {
 }
 
 impl Tool for PedalTool {
-    fn run(&self, _options: Option<&oxiguitar_plugin::serde_json::Value>) -> Result<String, Error> {
+    /// From its menu, the window; run as told, the heel and sweep given
+    /// (`crate::automation::pedal`).
+    fn run(&self, options: Option<&oxiguitar_plugin::serde_json::Value>) -> Result<String, Error> {
+        if let Some(options) = options {
+            return crate::automation::pedal(&self.host, &self.pedals, options);
+        }
         let kept = {
             let mut s = self.pedals.state();
             s.draft = Some(s.kept);
@@ -143,14 +160,10 @@ impl PedalTool {
         let Some(draft) = self.pedals.state().draft.take() else {
             return Ok(());
         };
-        if !ok || draft == self.pedals.kept() {
+        if !ok {
             return Ok(());
         }
-        let mut map = self.host.settings().unwrap_or_default();
-        draft.write(&mut map);
-        self.host.set_settings(&map)?;
-        self.pedals.state().kept = draft;
-        Ok(())
+        self.pedals.keep(&self.host, draft)
     }
 }
 

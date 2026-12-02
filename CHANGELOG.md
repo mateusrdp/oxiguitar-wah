@@ -6,6 +6,12 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-02
+
+### Added
+
+- **Automation** (mateusrdp/oxiguitar-ai#26): other plugins (such as the AI assistant) and OxiGuitar's command line can write wah marks with their curve and Q on the beats they name, take marks off (a new tool, `remove`, in no menu) and set the pedal's heel and sweep, all without a window and each as one change Undo takes back. Places are named as the core's tools name them: a track by number, name or "all", bars, beats and a voice, or the selection. Needs OxiGuitar with plugin interface 3.2 (the SDK is pinned to mateusrdp/oxiguitar#373's commit until its release).
+
 ## [0.5.1] - 2026-11-30
 
 ### Changed
