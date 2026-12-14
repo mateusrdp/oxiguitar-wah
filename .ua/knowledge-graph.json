@@ -1,0 +1,2898 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "oxiguitar-wah",
+    "languages": [
+      "json",
+      "markdown",
+      "python",
+      "rust",
+      "shell",
+      "slint",
+      "toml",
+      "yaml"
+    ],
+    "frameworks": [],
+    "description": "The wah-wah plugin for OxiGuitar: a wah pedal on every track, rocked by the score's open and closed wah marks. All of it is the plugin's — OxiGuitar itself has no wah tool, editor or sound: the palette's tools write the marks, the editor shapes each mark's curve and Q, and the effect plays them through a model of a Dunlop Cry Baby (Julius O. Smith's measured model, own code from his formulas, no other library).",
+    "analyzedAt": "2026-12-14T20:47:47.239Z",
+    "gitCommitHash": "e2f02a31f95bb9f8f2ef12ec8e639e8e0e9cc87c"
+  },
+  "nodes": [
+    {
+      "id": "file:src/automation.rs",
+      "name": "automation.rs",
+      "type": "file",
+      "filePath": "src/automation.rs",
+      "summary": "Automation (mateusrdp/oxiguitar-ai#26): what the wah tools do, run with options by other plugins and the command line, without a window. Closed and Open Wah-Wah, with options, put the mark — with its curve and Q, the kind's own rock when not given — on the beats `where` names; the pedal tool sets the heel and sweep or a Cry Baby's; the hidden `remove` takes marks off those beats. Nothing runs unless asked, mistakes come back as sentences, and each change is one Undo step.",
+      "tags": [
+        "automation",
+        "options",
+        "tools"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/automation.rs:Remove",
+      "name": "Remove",
+      "type": "class",
+      "filePath": "src/automation.rs",
+      "summary": "The hidden `remove` tool: takes the wah marks off every beat named that has one, as one change; reports how many were taken off, or that there was no mark there to take.",
+      "tags": [
+        "automation",
+        "tool",
+        "remove"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/automation.rs:mark",
+      "name": "mark",
+      "type": "function",
+      "filePath": "src/automation.rs",
+      "summary": "Closed or Open Wah-Wah run as told: the mark, with its curve (the kind's own rock when not given) and its Q, on every beat the `where` option names — track by number, name or \"all\", bars, beats, voice, or the selection. Beats that take no mark are skipped; mistakes come back as sentences.",
+      "tags": [
+        "automation",
+        "marks",
+        "palette"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/automation.rs:pedal",
+      "name": "pedal",
+      "type": "function",
+      "filePath": "src/automation.rs",
+      "summary": "The pedal tool run as told: the heel and sweep for every track's pedal, or a Cry Baby's when `cry_baby` is true; kept in the plugin's settings, one change Undo takes back.",
+      "tags": [
+        "automation",
+        "pedal",
+        "settings"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib.rs",
+      "name": "lib.rs",
+      "type": "file",
+      "filePath": "src/lib.rs",
+      "summary": "OxiGuitar's wah-wah plugin: it writes and plays wah-wah marks — a Cry Baby pedal on every track, rocked by the score's open and closed marks. Wires the modules together as Plugin, Ui and Effect, runs the private `Wah` processor on the audio thread, and exports the plugin.",
+      "tags": [
+        "plugin",
+        "entry-point",
+        "wah",
+        "tested"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/lib.rs:WahPlugin",
+      "name": "WahPlugin",
+      "type": "class",
+      "filePath": "src/lib.rs",
+      "summary": "The plugin itself: the two MarkTools (closed, open), the editor window, the pedal's window, the hidden remove tool and the Track tab's section, sharing one state. Implements Plugin (start, tool, event, ui), Ui (the windows and the section) and Effect (prepares the track's Curve); the private `Wah` processor rocks the pedal as the marked beats play.",
+      "tags": [
+        "plugin",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/pedal.rs",
+      "name": "pedal.rs",
+      "type": "file",
+      "filePath": "src/pedal.rs",
+      "summary": "The pedal's window (PedalWindow in ui/wah.slint): Heel and Sweep for every track's pedal, with Cry Baby to set them back. OK keeps them in the plugin's settings (src/settings.rs); a song that is playing keeps the pedal it started with.",
+      "tags": [
+        "pedal",
+        "window",
+        "settings"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/pedal.rs:Pedals",
+      "name": "Pedals",
+      "type": "class",
+      "filePath": "src/pedal.rs",
+      "summary": "The pedal's values: the kept ones every track plays, and the draft the window is editing.",
+      "tags": [
+        "pedal",
+        "state"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/pedal.rs:PedalTool",
+      "name": "PedalTool",
+      "type": "class",
+      "filePath": "src/pedal.rs",
+      "summary": "The Plugins menu's tool: opens the pedal's window on the kept pedal; run as told with options, it sets the heel and sweep or a Cry Baby's (crate::automation::pedal).",
+      "tags": [
+        "pedal",
+        "tools",
+        "palette"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/pedal.rs:properties",
+      "name": "properties",
+      "type": "function",
+      "filePath": "src/pedal.rs",
+      "summary": "The window's properties: the heel and sweep as its sliders show them, from the kept pedal.",
+      "tags": [
+        "pedal",
+        "window",
+        "properties"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/pedal.rs:change",
+      "name": "change",
+      "type": "function",
+      "filePath": "src/pedal.rs",
+      "summary": "The window's callback with its args — a slider moved, or Cry Baby — as the draft pedal it edits.",
+      "tags": [
+        "pedal",
+        "window",
+        "callbacks"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/settings.rs",
+      "name": "settings.rs",
+      "type": "file",
+      "filePath": "src/settings.rs",
+      "summary": "The pedal's settings, kept in the plugin's settings for every song: heel (200 to 800 Hz) and range (1.0 to 3.5 octaves), written as typed numbers. Missing or unreadable values are a Cry Baby's (450 Hz, 2.3 octaves). The per-track on, heel and range 0.5 saved beside a song are no longer read.",
+      "tags": [
+        "settings",
+        "persistence",
+        "pedal"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/settings.rs:Pedal",
+      "name": "Pedal",
+      "type": "class",
+      "filePath": "src/settings.rs",
+      "summary": "The pedal's two numbers: heel, where the sweep starts in Hz, and range, how far the toe takes it in octaves — kept in step and in range.",
+      "tags": [
+        "settings",
+        "pedal"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:heel",
+      "name": "heel",
+      "type": "function",
+      "filePath": "src/settings.rs",
+      "summary": "The heel from a settings map: its number in 200 to 800 Hz, or the Cry Baby's 450 when missing or unreadable.",
+      "tags": [
+        "settings",
+        "pedal"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:range",
+      "name": "range",
+      "type": "function",
+      "filePath": "src/settings.rs",
+      "summary": "The sweep from a settings map: its number in 1.0 to 3.5 octaves, or the Cry Baby's 2.3 when missing or unreadable.",
+      "tags": [
+        "settings",
+        "pedal"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/wah.rs",
+      "name": "wah.rs",
+      "type": "file",
+      "filePath": "src/wah.rs",
+      "summary": "The sound: a digital model of a Dunlop Cry Baby, from Julius O. Smith's \"Digital CryBaby\" (CCRMA, Stanford) — a band-pass sweeping 450 Hz to 2.2 kHz whose peak narrows at the heel, with a mark's Q scaling its own. Own code from those formulas, no other library: no latency, allocates nothing, and fades in and out over 10 ms so nothing clicks.",
+      "tags": [
+        "audio",
+        "filter",
+        "cry-baby",
+        "dsp"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:src/wah.rs:Voice",
+      "name": "Voice",
+      "type": "class",
+      "filePath": "src/wah.rs",
+      "summary": "A pedal's voice: where the sweep starts (heel, Hz) and how far it goes (range, octaves). CRY_BABY is 450 Hz and 2.3 octaves.",
+      "tags": [
+        "audio",
+        "pedal"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/wah.rs:Coefficients",
+      "name": "Coefficients",
+      "type": "class",
+      "filePath": "src/wah.rs",
+      "summary": "The filter's coefficients at a pedal position: the second-order resonance with a zero at 0 Hz, its peak, Q and gain from Smith's formulas, with the mark's Q scaling them.",
+      "tags": [
+        "audio",
+        "dsp",
+        "coefficients"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/wah.rs:Pedal",
+      "name": "Pedal",
+      "type": "class",
+      "filePath": "src/wah.rs",
+      "summary": "The processor the audio thread runs: glides the pedal toward the curve's position, fades in and out over 10 ms, and runs the resonance over each block of samples, allocating nothing.",
+      "tags": [
+        "audio",
+        "dsp",
+        "processor"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/editor.rs",
+      "name": "editor.rs",
+      "type": "file",
+      "filePath": "src/editor.rs",
+      "summary": "The palette's two tools and the wah-wah editor they open (WahWindow in ui/wah.slint): a tool takes the beats the selection names, opens the editor on the first one's mark — or on the mark it was asked for when that beat has none — and OK writes the mark with its curve and Q on every one of them, as one change the user can undo. The Track tab's section draws the same editor, so mark_properties and on_form serve both.",
+      "tags": [
+        "editor",
+        "tools",
+        "window"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:src/editor.rs:Shared",
+      "name": "Shared",
+      "type": "class",
+      "filePath": "src/editor.rs",
+      "summary": "What the tools and the editor share: the beats the open editor is for, and its form, behind a mutex. A tool fills it when it opens the window; the window's callbacks move it; finish() takes it away.",
+      "tags": [
+        "editor",
+        "shared-state"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/editor.rs:MarkTool",
+      "name": "MarkTool",
+      "type": "class",
+      "filePath": "src/editor.rs",
+      "summary": "A palette tool: Closed Wah-Wah or Open Wah-Wah. From the palette it opens the window on the selection's first beat's mark, or on the kind it was asked for; run as told with options, it puts the mark on the beats the options name (crate::automation::mark).",
+      "tags": [
+        "editor",
+        "tools",
+        "palette"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/editor.rs:Editor",
+      "name": "Editor",
+      "type": "class",
+      "filePath": "src/editor.rs",
+      "summary": "The wah-wah editor behind the window: its callbacks move the shared form and push the window's properties back. OK writes the mark with its curve and Q on the beats the window is for, as one change; Cancel, or the window closed, forgets it.",
+      "tags": [
+        "editor",
+        "window"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/editor.rs:places",
+      "name": "places",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "The beats a selection names that take a mark: the caret's beat, every beat of the selected beats run, or every beat of the selected bars — rests, grace beats and beats that aren't there take none.",
+      "tags": [
+        "editor",
+        "selection"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/editor.rs:beat_at",
+      "name": "beat_at",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "The beat at a place in the score — track, staff, bar, voice, beat — if the score has it.",
+      "tags": [
+        "editor",
+        "score"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/editor.rs:takes_a_mark",
+      "name": "takes_a_mark",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "Whether a beat can take a wah mark: one with notes, not a rest nor a grace beat.",
+      "tags": [
+        "editor",
+        "rules"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/editor.rs:mark_of",
+      "name": "mark_of",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "A beat's mark and the curve and Q this plugin kept on it. None for a beat without the mark, whatever data it may still carry.",
+      "tags": [
+        "editor",
+        "mark"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/editor.rs:set_mark",
+      "name": "set_mark",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "Gives a beat a mark and its curve and Q, or none: the score's own effects.wah, and this plugin's data under its id — removed when the mark is plain. Whatever else the beat keeps stays.",
+      "tags": [
+        "editor",
+        "mark"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/editor.rs:mark_properties",
+      "name": "mark_properties",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "What the mark editor shows of a form (none: a beat that takes no mark), for a number of beats: the mark and Q lists, and the curve on its grid as SVG path commands and draggable points — the same drawing the window and the Track tab's section use.",
+      "tags": [
+        "editor",
+        "window",
+        "properties"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/editor.rs:properties",
+      "name": "properties",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "What the window shows: the form being edited, or a fresh one on the kind the tool was asked for when no tool opened it.",
+      "tags": [
+        "editor",
+        "window",
+        "properties"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/editor.rs:on_form",
+      "name": "on_form",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "A callback of the mark editor on a form: the form follows the kind and Q picked and the pointer — a press picks up the nearest point, a drag moves it, a release lets go. false when nothing changed that shows.",
+      "tags": [
+        "editor",
+        "callbacks"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/editor.rs:write_marks",
+      "name": "write_marks",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "Writes a mark (or none) with its curve and Q on the beats at the places that take one, as one change named Wah-Wah that Undo takes back in one step. An error when none of them is there any more.",
+      "tags": [
+        "editor",
+        "undo",
+        "apply"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/form.rs",
+      "name": "form.rs",
+      "type": "file",
+      "filePath": "src/form.rs",
+      "summary": "The editor's state and rules, apart from what draws it so they are tested alone: the mark's kind, its Q, and the pedal's curve on a grid of the beat across (twelve columns) and the pedal up the side (ten rows from heel to toe), as OxiGuitar's bend editor has a bend's. The curve has the bend's four places: where the pedal starts, the middle's two places (one position, held from the first to the second), and where it ends.",
+      "tags": [
+        "editor",
+        "form",
+        "rules"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/form.rs:Point",
+      "name": "Point",
+      "type": "class",
+      "filePath": "src/form.rs",
+      "summary": "A point of the curve on the grid: a column (0 to 12, twelfths of the beat) and a row (0, the heel, to 10, the toe).",
+      "tags": [
+        "form",
+        "grid"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/form.rs:Form",
+      "name": "Form",
+      "type": "class",
+      "filePath": "src/form.rs",
+      "summary": "The editor's state: the mark's kind (an index into KINDS, Off first), the Q picked (an index into QS), the curve's four points, the point being dragged, and whether something changed so OK applies it. open() opens on a beat's mark or on the kind asked for; press, drag and release move a point; mark() gives what the editor makes.",
+      "tags": [
+        "form",
+        "state"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/form.rs:q_names",
+      "name": "q_names",
+      "type": "function",
+      "filePath": "src/form.rs",
+      "summary": "The Qs' names for the combo box, the Cry Baby's own (Q 4) marked.",
+      "tags": [
+        "form",
+        "ui",
+        "q"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/section.rs",
+      "name": "section.rs",
+      "type": "file",
+      "filePath": "src/section.rs",
+      "summary": "The Track tab's section \"Wah-wah\" (WahSection in ui/wah.slint; mateusrdp/oxiguitar#353): the Wah-Wah window's mark editor on the caret's beat (or the selected beats), changed in place, and a Remove button that takes the mark off. Each change is one Undo step. The section follows the selection and the score through the plugin's events, asking for the score only when it changed since it last looked, and only once the section has been shown.",
+      "tags": [
+        "section",
+        "track-tab"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/section.rs:Section",
+      "name": "Section",
+      "type": "class",
+      "filePath": "src/section.rs",
+      "summary": "The section: what it was last shown on. It follows the caret and the score through the plugin's events; a kind picked or a point let go after a move writes the mark on the beats, a drag only redraws, and Remove takes the mark off.",
+      "tags": [
+        "section",
+        "track-tab"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/section.rs:properties",
+      "name": "properties",
+      "type": "function",
+      "filePath": "src/section.rs",
+      "summary": "What the section shows for a form on a number of beats: the mark editor's properties, plus whether Remove would do anything.",
+      "tags": [
+        "section",
+        "properties"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/ci.yml",
+      "name": "ci.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "Formatting, lint, tests and the licence check: the Rust jobs (fmt, lint, test, deny) wait on a Cargo.toml being present, and the final ci-success job passes only if every other job passed — branch rules require it before anything merges into develop or main. Made by OxiGuitar's scripts/new-repo.sh with oxiguitar's action pins and Rust.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "lint",
+        "test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "pipeline:.github/workflows/docs.yml",
+      "name": "docs.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "The manual (docs/manual/), mdBook, on GitHub Pages: on pull requests that touch it, build it so broken links and missing pages show up before the merge; on pushes to main that touch it, and by hand, build and publish it to https://mateusrdp.github.io/oxiguitar-wah/. mdBook warnings and errors fail the build.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "manual",
+        "mdbook"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/publish.yml",
+      "name": "publish.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/publish.yml",
+      "summary": "Tells the package repositories and winget when the maintainer publishes a release: oxiguitar-packages' reusable plugin-publish.yml workflow checks the release holds every file and sum, then sends the event. Needs the PACKAGES_TOKEN and WINGET_TOKEN secrets; without them nothing is sent and the run says so. Not submitted to winget yet: its id is commented out.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "release",
+        "packages"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/release.yml",
+      "name": "release.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "Test builds and releases: oxiguitar-packages' reusable plugin-release.yml workflow runs build-oxp.sh on Linux, Windows and macOS and makes a zip per target, a .deb and an .rpm, a per-user Windows installer, a macOS .pkg and SHA256SUMS. On pull requests and develop/main pushes the files stay under the run as test builds; on a pushed v* tag a draft release holds all of it, and publishing the draft starts publish.yml.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "release",
+        "packaging"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "name": "CHANGELOG.md",
+      "type": "document",
+      "filePath": "CHANGELOG.md",
+      "summary": "Keep-a-Changelog format record of the plugin's releases, headed by the unreleased security line (the serde_json advisories) and 0.6.1, the manifest naming the manual; 0.6.0 brought the automation, 0.5.1 the Track tab's mark editor and the one pedal for every track.",
+      "tags": [
+        "documentation",
+        "changelog",
+        "history"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CLAUDE.md",
+      "name": "CLAUDE.md",
+      "type": "document",
+      "filePath": "CLAUDE.md",
+      "summary": "Agent instructions for this repository: OxiGuitar's claude/START-HERE.md is read first, then the standing rules — libraries exactly as published, no corpus commits, no telemetry or uploads, no trailers, the maintainer merges and tags — this repository's branches and Rust 1.99 build notes, and the test-all.py and features-page conventions.",
+      "tags": [
+        "documentation",
+        "agents",
+        "conventions"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "name": "CONTRIBUTING.md",
+      "type": "document",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "The contribution contract: work on a branch off develop, run scripts/test-all.py before a PR, a row on the Features page for every feature, and OxiGuitar's contributing guide as the authority on code standards and what each commit and PR must pass.",
+      "tags": [
+        "documentation",
+        "contributing",
+        "process"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:Cargo.toml",
+      "name": "Cargo.toml",
+      "type": "config",
+      "filePath": "Cargo.toml",
+      "summary": "The package manifest: oxiguitar-wah-plugin 0.6.1, edition 2024, rust-version 1.99, GPL-3.0-or-later, nothing published to crates.io. The only dependencies are OxiGuitar's plugin SDK and the test host, from a git tag (v0.29.0; the plugin asks for interface 3.2). The oxp feature builds the cdylib that build-oxp.sh packs; unsafe is denied rather than forbidden, export_plugin! allowed on its two attributes.",
+      "tags": [
+        "configuration",
+        "cargo",
+        "dependencies"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "name": "README.md",
+      "type": "document",
+      "filePath": "README.md",
+      "summary": "The repository's front page: what the plugin does (a wah pedal on every track, rocked by the score's open and closed marks; each mark's curve and Q kept in the .oxg file), the two palette tools and the editor, the Track tab's section, the pedal's window, how it uses the plugin interface, how it makes its sound (Smith's Cry Baby model), and how to build, test and install it.",
+      "tags": [
+        "documentation",
+        "readme",
+        "overview"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:build-oxp.sh",
+      "name": "build-oxp.sh",
+      "type": "file",
+      "filePath": "build-oxp.sh",
+      "summary": "Builds the plugin's release file for the system this runs on: dist/wah-VERSION-SYSTEM-ARCH.oxp, named the way OxiGuitar's plugins are. On macOS it builds both processors and joins them into one universal file; on Windows it runs from Git Bash. .github/workflows/release.yml runs it on each system.",
+      "tags": [
+        "build",
+        "packaging",
+        "shell"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:build-oxp.sh:pack",
+      "name": "pack",
+      "type": "function",
+      "filePath": "build-oxp.sh",
+      "summary": "Packs the .oxp file (mateusrdp/oxiguitar#347): an uncompressed tar holding manifest.json first, the built library as plugin.so, plugin.dll or plugin.dylib second, and the ui and assets folders beside them, if there are any.",
+      "tags": [
+        "build",
+        "packaging",
+        "tar"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:build-oxp.sh:build",
+      "name": "build",
+      "type": "function",
+      "filePath": "build-oxp.sh",
+      "summary": "Builds the release cdylib: cargo rustc, locked, with the oxp feature.",
+      "tags": [
+        "build",
+        "cargo"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:clippy.toml",
+      "name": "clippy.toml",
+      "type": "config",
+      "filePath": "clippy.toml",
+      "summary": "Clippy settings shared across the OxiGuitar repositories: the MSRV and the lint thresholds CI enforces with cargo clippy.",
+      "tags": [
+        "configuration",
+        "linting",
+        "clippy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:deny.toml",
+      "name": "deny.toml",
+      "type": "config",
+      "filePath": "deny.toml",
+      "summary": "cargo-deny configuration: the licences the dependency tree must respect (GPL-3.0-or-later compatible), the advisory database settings and the bans and skips CI's licence check applies.",
+      "tags": [
+        "configuration",
+        "licensing",
+        "supply-chain"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:manifest.json",
+      "name": "manifest.json",
+      "type": "config",
+      "filePath": "manifest.json",
+      "summary": "The plugin's identity on interface 3.2: id oxiguitar.wah, version 0.6.1, the effect wah (follows_score, order 100 — before the amp and the equalizers), the four tools (closed and open wah on the Effects palette, the pedal's window tool, and the hidden remove) with their option schemas, the three views (the editor and pedal windows and the Track tab's section) bound to the Slint components, and the manual key.",
+      "tags": [
+        "configuration",
+        "plugin-interface",
+        "manifest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:rustfmt.toml",
+      "name": "rustfmt.toml",
+      "type": "config",
+      "filePath": "rustfmt.toml",
+      "summary": "rustfmt settings shared across the OxiGuitar repositories, enforced by CI's formatting check.",
+      "tags": [
+        "configuration",
+        "formatting",
+        "rustfmt"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/README.md",
+      "name": "README.md",
+      "type": "document",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's front page: what the plugin does (writes wah marks into a score, shapes how the pedal moves, plays them), what a wah pedal is (one resonant peak that moves with the foot: narrow at 450 Hz with the heel down, wide past 2 kHz with the toe), the Q, and the marks in a score — o and +, part of the score, with the plugin's own curve and Q kept in the .oxg file.",
+      "tags": [
+        "documentation",
+        "manual",
+        "overview"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/SUMMARY.md",
+      "name": "SUMMARY.md",
+      "type": "document",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "The mdBook table of contents: the front page and the seven chapters — how to use it, architecture and strategy, requirements and assumptions, installing, features and their tests, testing, credits.",
+      "tags": [
+        "documentation",
+        "manual",
+        "navigation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/use-cases.md",
+      "name": "use-cases.md",
+      "type": "document",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "How to use the plugin: put an open or closed wah on the caret's beat or a selection with one Undo step and shape its curve and Q by dragging, use the Track tab's Wah-wah section for the caret's beat, tune the pedal every track plays (Heel, Sweep, Cry Baby), let another plugin write the marks with options, and what happens to files from elsewhere and on save.",
+      "tags": [
+        "documentation",
+        "manual",
+        "usage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/how-it-works.md",
+      "name": "how-it-works.md",
+      "type": "document",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "The architecture page: the plugin does three jobs through the plugin interface (two palette tools, the editor window and the Track tab's section, an effect that follows the score), the sound is Smith's digital Cry Baby written from his formulas with no other library, the current limitations (one pedal, curves don't travel, no auto-wah, no expression input), what is left out on purpose, and where you can help.",
+      "tags": [
+        "documentation",
+        "manual",
+        "architecture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/requirements.md",
+      "name": "requirements.md",
+      "type": "document",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "What the plugin needs and assumes: OxiGuitar 0.25 or later (plugin interface 3.0), Windows/macOS/Linux, a plugin that plays the track; and the assumptions — the pedal is a Cry Baby by default, and curves and Q values live only in the .oxg file.",
+      "tags": [
+        "documentation",
+        "manual",
+        "requirements"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/install.md",
+      "name": "install.md",
+      "type": "document",
+      "filePath": "docs/manual/src/install.md",
+      "summary": "Installing the plugin: from a release's per-system files (zip, .deb, .rpm, Flatpak, Windows installer, macOS .pkg, SHA256SUMS), by copying wah.oxp into the plugins folder (per-system paths given, macOS quarantine fix), and the signed apt/dnf/Flatpak repositories from oxiguitar-packages.",
+      "tags": [
+        "documentation",
+        "manual",
+        "install"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/features.md",
+      "name": "features.md",
+      "type": "document",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "The feature registry: every feature the plugin does with the cargo test names that check it — the marks tools, the automation, the mark's editor, the pedal's shape, marks becoming one movement, the Cry Baby sound, only where the score says, the Track tab's section, the pedal's window, the Slint windows, the saved settings, before the amp, real time, and the working plugin file. scripts/test-all.py fails when a feature here names no test or names one that doesn't exist.",
+      "tags": [
+        "documentation",
+        "manual",
+        "features",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/testing.md",
+      "name": "testing.md",
+      "type": "document",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "How to run everything with python3 scripts/test-all.py: the requirements (Rust, git, Python, Linux build libraries), the three stages it runs (cargo test, the plugin against the newest OxiGuitar release, the Features page check), the target/test-all summary and log, what to do when something fails, and the options.",
+      "tags": [
+        "documentation",
+        "manual",
+        "testing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/credits.md",
+      "name": "credits.md",
+      "type": "document",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "Credits: OxiGuitar's plugin SDK and test host and Rust itself — all MIT OR Apache-2.0; mdBook builds the manual and cargo-deny checks the licences. The filter, the editor and the curves are this project's own code, written from Julius O. Smith's measured model of the Cry Baby (CCRMA, Stanford).",
+      "tags": [
+        "documentation",
+        "manual",
+        "credits"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/test-all.py",
+      "type": "file",
+      "name": "test-all.py",
+      "filePath": "scripts/test-all.py",
+      "summary": "Runs every test of the repository with one command, on your own corpus: cargo test over the whole workspace with a progress bar, the plugin against the newest release of OxiGuitar (fetched into a shared cache, built, checked with oxiguitar-plugin-test, and corpus files converted through oxiguitar-cli), the extra stages tests/suite.json names, and a check that every feature on the manual's Features page has a test. Writes summary.md, test-all.log and corpus-*.json to target/test-all/<time>/; exit 0 passed, 1 failed, 2 could not start. The same file in every OxiGuitar repository.",
+      "tags": [
+        "testing",
+        "python",
+        "ci",
+        "corpus"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Python 3.8+, standard library only; long-running commands are streamed line by line into the log while a progress bar redraws on the terminal."
+    },
+    {
+      "id": "file:scripts/apt-install.sh",
+      "type": "file",
+      "name": "apt-install.sh",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Installs packages on a GitHub Actions Ubuntu runner without letting a bad mirror fail the job: apt is never stopped for being slow, only for being stuck — its download folders are watched and it is stopped and retried when they stop growing, each retry moves the used mirror to the back of the list, and what a try downloaded stays in apt's cache. The same file in every OxiGuitar repository.",
+      "tags": [
+        "ci",
+        "shell",
+        "apt",
+        "infrastructure"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:scripts/test-all.py:Cargo",
+      "type": "class",
+      "name": "Cargo",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        312,
+        469
+      ],
+      "summary": "Drives cargo for the Rust half of the run: builds every test binary with cargo test --no-run (learning which package and target each one is from the JSON compiler-artifact messages), lists the tests that would run and the ignored ones, then runs them with --no-fail-fast, parsing results, failure output and crashes as they stream.",
+      "tags": [
+        "cargo",
+        "testing",
+        "rust"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:scripts/test-all.py:Out",
+      "type": "class",
+      "name": "Out",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        69,
+        136
+      ],
+      "summary": "The terminal and the log file: every line goes to both, with colour and a redrawn progress bar on a real terminal (or a line every 30 s otherwise), a lock so streamed output from threads stays intact, and ANSI sequences turned on for Windows consoles.",
+      "tags": [
+        "output",
+        "logging",
+        "progress-bar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "function",
+      "name": "rotate_mirrors",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        95,
+        124
+      ],
+      "summary": "Moves the mirror with the best priority to the back of /etc/apt/apt-mirrors.txt and renumbers the list, so the next try fetches from a different mirror; mirrors without a priority count as last, as apt does.",
+      "tags": [
+        "apt",
+        "mirrors",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:watched_apt",
+      "type": "function",
+      "name": "watched_apt",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        66,
+        91
+      ],
+      "summary": "Runs apt-get in the background while watching the bytes in its download folders: returns apt's status when it finishes, or 124 after killing it when nothing has downloaded for STALL seconds (default 120).",
+      "tags": [
+        "apt",
+        "watchdog",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:build_plugin_files",
+      "type": "function",
+      "name": "build_plugin_files",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        773,
+        799
+      ],
+      "summary": "Builds this repository's plugins as .oxp files for this system (or the bare library for an older core that reads it), packing each with pack_plugin.",
+      "tags": [
+        "build",
+        "plugin",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:cache_dir",
+      "type": "function",
+      "name": "cache_dir",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        686,
+        697
+      ],
+      "summary": "Where fetched releases of the core are kept between runs, shared by every OxiGuitar repository on the machine (~/.cache/oxiguitar-test-all, the macOS and Windows cache folders, or OXIGUITAR_TEST_CACHE).",
+      "tags": [
+        "cache",
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "function",
+      "name": "cargo_with_progress",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        668,
+        683
+      ],
+      "summary": "Runs a cargo command with --message-format=json-render-diagnostics, counting compiler-artifact messages to drive a progress bar.",
+      "tags": [
+        "cargo",
+        "progress-bar",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:check_features",
+      "type": "function",
+      "name": "check_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        589,
+        619
+      ],
+      "summary": "Checks every feature on the Features page names at least one test and every test it names exists; tokens may be system-qualified (linux:...) or name a stage:, and tests for other systems are listed separately, not as problems.",
+      "tags": [
+        "features",
+        "validation",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:corpus_through_core",
+      "type": "function",
+      "name": "corpus_through_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        880,
+        971
+      ],
+      "summary": "The big corpus stage: every corpus file through the newest core's oxiguitar-cli in a scratch OXIGUITAR_HOME — detected, read with info, then converted to each of our formats and read back twice more, the third trip changing nothing the second wrote; writes corpus-through-core.json with a failure per file (size, SHA-256, last error lines).",
+      "tags": [
+        "corpus",
+        "conversion",
+        "testing",
+        "cli"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:describe_corpus",
+      "type": "function",
+      "name": "describe_corpus",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        262,
+        280
+      ],
+      "summary": "Walks the corpus folder recursively and logs every file's path, size and SHA-256 (skipping hashes above 64 MB), returning totals by extension for the summary.",
+      "tags": [
+        "corpus",
+        "hashing",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:env_info",
+      "type": "function",
+      "name": "env_info",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        977,
+        1013
+      ],
+      "summary": "The environment block of the summary: runner version, repository, date, system, python, rustc, cargo, git commit, branch and dirty state, options, set OXIGUITAR_* variables, and corpus totals.",
+      "tags": [
+        "reporting",
+        "environment",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:fetch_readers",
+      "type": "function",
+      "name": "fetch_readers",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        863,
+        877
+      ],
+      "summary": "Downloads the newest releases of other format plugins through the core release's own scripts/released-plugins.sh, so files of their formats can be written in ours.",
+      "tags": [
+        "readers",
+        "download",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:info_text",
+      "type": "function",
+      "name": "info_text",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        830,
+        848
+      ],
+      "summary": "oxiguitar-cli info --bars on a score file: the score's structure bar by bar, with the file's own name replaced by FILE and the import log left out, so two readings of the same file compare equal.",
+      "tags": [
+        "cli",
+        "comparison",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:latest_core_tag",
+      "type": "function",
+      "name": "latest_core_tag",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        629,
+        651
+      ],
+      "summary": "The tag of the newest published release of OxiGuitar (pre-releases count, until v1.0): GitHub's releases API first, falling back to git ls-remote when the API does not answer.",
+      "tags": [
+        "github",
+        "releases",
+        "network"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1159,
+        1385
+      ],
+      "summary": "The entry point: parses options, loads suite.json, sets up the corpus and environment, skips everything for a plugin of another system, then runs the setup steps, the cargo build, list and run, the plugin stages (core, plugin files, contract, corpus through the core), suite.json's extra stages, the features-page check, and writes the summary; returns 0 passed, 1 failed, 2 could not start.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "testing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:pack_plugin",
+      "type": "function",
+      "name": "pack_plugin",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        749,
+        770
+      ],
+      "summary": "Writes a plugin .oxp file: an uncompressed ustar tar of the manifest as manifest.json, the built library as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders in name order — the file format OxiGuitar 0.23 and later read.",
+      "tags": [
+        "packaging",
+        "tar",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:parse_features",
+      "type": "function",
+      "name": "parse_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        558,
+        579
+      ],
+      "summary": "Reads the manual's Features page tables into (feature, [test ids]) rows, taking the test names from the Tests column's backticked tokens.",
+      "tags": [
+        "features",
+        "parsing",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:plugin_names",
+      "type": "function",
+      "name": "plugin_names",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        851,
+        860
+      ],
+      "summary": "The names this repository's plugin manifests give (what oxiguitar-cli detect prints), read from each manifest.",
+      "tags": [
+        "plugin",
+        "manifest",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:prepare_core",
+      "type": "function",
+      "name": "prepare_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        700,
+        735
+      ],
+      "summary": "A checkout of the core — the newest release into the shared cache, or the --core DIR the user gives — with oxiguitar-cli and oxiguitar-plugin-test built; returns None with a note when it cannot be had (no network, or the core does not build here).",
+      "tags": [
+        "core",
+        "build",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_capture",
+      "type": "function",
+      "name": "run_capture",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        151,
+        164
+      ],
+      "summary": "Runs a short command and returns (exit status, output), never raising: 127 when the program is not found, 124 on timeout, 126 on other OS errors. Resolves the program along PATH first, so Windows does not pick up System32's bash before Git's.",
+      "tags": [
+        "subprocess",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_contract",
+      "type": "function",
+      "name": "run_contract",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        802,
+        827
+      ],
+      "summary": "Runs the newest core's oxiguitar-plugin-test checker on each built plugin file, with the plugins they need beside them (--with), collecting FAIL lines; skipped when the checker cannot load them.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_setup",
+      "type": "function",
+      "name": "run_setup",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        523,
+        549
+      ],
+      "summary": "Runs a setup step from suite.json before the build: fetches or builds something the tests need, and with env_from_stdout turns the step's last printed line into an environment variable for everything after it.",
+      "tags": [
+        "testing",
+        "setup",
+        "suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_stage",
+      "type": "function",
+      "name": "run_stage",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        475,
+        520
+      ],
+      "summary": "Runs one command from suite.json's stages: skipped when it is for another system, needs a missing tool, or its ready check fails; an advisory stage (a speed budget) that fails is reported but does not fail the run.",
+      "tags": [
+        "testing",
+        "stages",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:stream",
+      "type": "function",
+      "name": "stream",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        167,
+        183
+      ],
+      "summary": "Runs a long command, sending every output line to the log and to a callback as it arrives, and returns its exit status (127 when the program is missing).",
+      "tags": [
+        "subprocess",
+        "streaming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:tail",
+      "type": "function",
+      "name": "tail",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1027,
+        1044
+      ],
+      "summary": "The lines worth reading of a failure: backtraces left out (they are in the log), head and tail kept when there are too many.",
+      "tags": [
+        "reporting",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:this_os",
+      "type": "function",
+      "name": "this_os",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        209,
+        218
+      ],
+      "summary": "The OS the tests are built for and run on — linux, macos or windows — read from the Rust host triple, falling back to platform.system().",
+      "tags": [
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:write_summary",
+      "type": "function",
+      "name": "write_summary",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1047,
+        1153
+      ],
+      "summary": "Writes target/test-all/<time>/summary.md: the result line, environment table, stage table, failure details, contract failures, per-corpus-test tables with failing files and their hashes, the features-page check, and the 'Reporting a problem' steps; returns whether everything passed.",
+      "tags": [
+        "reporting",
+        "summary",
+        "documentation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:downloaded",
+      "name": "downloaded",
+      "type": "function",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Bytes in apt's download folders, partial files included — what watched_apt measures to tell whether apt is still downloading or has stalled.",
+      "tags": [
+        "shell",
+        "apt",
+        "helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/dependabot.yml",
+      "name": "dependabot.yml",
+      "type": "config",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Weekly version updates for the Rust crates and the workflows' actions, as pull requests into develop. OxiGuitar's own crates (oxiguitar-*) are left alone: they come from a git tag of OxiGuitar's repository, moved by hand with each OxiGuitar release.",
+      "tags": [
+        "configuration",
+        "dependabot",
+        "dependencies"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.github/pull_request_template.md",
+      "name": "pull_request_template.md",
+      "type": "document",
+      "filePath": ".github/pull_request_template.md",
+      "summary": "The pull request template: what changed (linking the issue or roadmap item), how to try it, and the checklist — tests added or updated, docs, CHANGELOG and ROADMAP updated where relevant, CREDITS for anything ported or newly depended on, no test-corpus files and no network use outside user-started downloads.",
+      "tags": [
+        "documentation",
+        "github",
+        "pull-request"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:docs/manual/book.toml",
+      "name": "book.toml",
+      "type": "config",
+      "filePath": "docs/manual/book.toml",
+      "summary": "The mdBook configuration for the manual: title \"Wah-wah plugin manual\", the pages under src/, HTML output linking the repository with edit URLs and search enabled. .github/workflows/docs.yml builds and publishes it.",
+      "tags": [
+        "configuration",
+        "mdbook",
+        "manual"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:examples/sound.rs",
+      "name": "sound.rs",
+      "type": "file",
+      "filePath": "examples/sound.rs",
+      "summary": "The README's example sound, written by `cargo run --example sound -- FILE.wav`: two bars of eighth-note chords on a plucked string of our own (a Karplus-Strong string, so no instrument plugin is needed), the second bar with open and closed wah marks, through the pedal as OxiGuitar would run it. Mono, 16 bits, 44.1 kHz.",
+      "tags": [
+        "example",
+        "audio",
+        "demo"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/curve.rs",
+      "name": "curve.rs",
+      "type": "file",
+      "filePath": "src/curve.rs",
+      "summary": "The pedal's movement through the song: every marked beat of the track, as the player plays it, joined into one curve the filter reads on the audio thread. An open mark takes the pedal from heel to toe over the first half of its beat and holds, a closed one back; a mark with a curve of its own plays that; on beats with no mark the pedal is off and the track passes untouched. Overlapping marks follow the one that started first.",
+      "tags": [
+        "audio",
+        "curve",
+        "wah",
+        "ramp"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:src/curve.rs:Curve",
+      "name": "Curve",
+      "type": "class",
+      "filePath": "src/curve.rs",
+      "summary": "The pedal over the score's time as (seconds, pedal position) points, read allocation-free. of() builds it from a track's played beats — each with the curve and Q this plugin kept on it, or its mark's own rock. at() reads the pedal position and Q at a time; is_empty() says whether any beat is marked.",
+      "tags": [
+        "audio",
+        "curve"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/shape.rs",
+      "name": "shape.rs",
+      "type": "file",
+      "filePath": "src/shape.rs",
+      "summary": "What a mark keeps on its beat: the score's open or closed mark says the beat has a wah move; the curve and Q are this plugin's own data on the beat, kept as {\"q\": ..., \"points\": [[place, pedal]]} — each point a place in the beat (0 its start, 1 its end) and the pedal there, 0 heel to 100 toe, with the Q in 1 to 16. A mark with no curve rocks its kind's own.",
+      "tags": [
+        "shape",
+        "data",
+        "persistence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/shape.rs:Shape",
+      "name": "Shape",
+      "type": "class",
+      "filePath": "src/shape.rs",
+      "summary": "A beat's curve and Q: points of (place in the beat, pedal 0 to 100) in time order, the Q in 1 to 16 (4 the Cry Baby's). of() gives a mark's own rock — open heel to toe over the first half of the beat and held, closed back; from_text and to_text keep it as the beat's JSON.",
+      "tags": [
+        "shape",
+        "data"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/contract.rs",
+      "name": "contract.rs",
+      "type": "file",
+      "filePath": "tests/contract.rs",
+      "summary": "The contract suite: builds this crate as an .oxp file (target/oxp/wah.oxp) and checks it through OxiGuitar's own plugin host, as the app would load it, then rocks the pedal through the suite's real-time checks — nothing allocated and (on Linux) no system call made while it runs. cargo test runs it with the rest.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin-host"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:tests/suite.json",
+      "name": "suite.json",
+      "type": "config",
+      "filePath": "tests/suite.json",
+      "summary": "What scripts/test-all.py runs for this repository: the wah plugin (package oxiguitar-wah-plugin, library oxiguitar_wah_plugin).",
+      "tags": [
+        "testing",
+        "suite",
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:ui/wah.slint",
+      "name": "wah.slint",
+      "type": "file",
+      "filePath": "ui/wah.slint",
+      "summary": "The plugin's views: WahWindow, the mark's editor — the mark and Q combo boxes and the curve on its grid, its points dragged with the pointer; WahSection, the Track tab's version of the same MarkEditor with its Remove button; and PedalWindow, Heel and Sweep for every track. All use the IconButton and the palette's colours.",
+      "tags": [
+        "ui",
+        "slint",
+        "window"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:Remove",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:mark",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:pedal",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:WahPlugin",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/pedal.rs",
+      "target": "class:src/pedal.rs:Pedals",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/pedal.rs",
+      "target": "class:src/pedal.rs:PedalTool",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/pedal.rs",
+      "target": "function:src/pedal.rs:properties",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/pedal.rs",
+      "target": "function:src/pedal.rs:change",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Pedal",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:heel",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:range",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/wah.rs",
+      "target": "class:src/wah.rs:Voice",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/wah.rs",
+      "target": "class:src/wah.rs:Coefficients",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/wah.rs",
+      "target": "class:src/wah.rs:Pedal",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:Shared",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:MarkTool",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:Editor",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:places",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:beat_at",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:takes_a_mark",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:mark_of",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:set_mark",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:mark_properties",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:properties",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:on_form",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:write_marks",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/form.rs",
+      "target": "class:src/form.rs:Point",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/form.rs",
+      "target": "class:src/form.rs:Form",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/form.rs",
+      "target": "function:src/form.rs:q_names",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "class:src/section.rs:Section",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:properties",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "file:build-oxp.sh",
+      "target": "function:build-oxp.sh:pack",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:build-oxp.sh",
+      "target": "function:build-oxp.sh:build",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:build-oxp.sh",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "config:manifest.json",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "config:Cargo.toml",
+      "target": "config:manifest.json",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:README.md",
+      "target": "config:manifest.json",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CHANGELOG.md",
+      "target": "class:src/lib.rs:WahPlugin",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "config:Cargo.toml",
+      "target": "class:src/lib.rs:WahPlugin",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/install.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/README.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/editor.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/form.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/section.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/shape.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/curve.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/wah.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/settings.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/automation.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/pedal.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:ui/wah.slint",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:tests/contract.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/editor.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/section.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/curve.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/shape.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/wah.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/settings.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/pedal.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:ui/wah.slint",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:watched_apt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Cargo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Out",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:build_plugin_files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cache_dir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:check_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:corpus_through_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:describe_corpus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:env_info",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:fetch_readers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:info_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:latest_core_tag",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:pack_plugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:parse_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:plugin_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:prepare_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_contract",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_stage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:stream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:tail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:this_os",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:write_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:downloaded",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:tests/suite.json",
+      "target": "file:scripts/test-all.py",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "config:Cargo.toml",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:ui/wah.slint",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:tests/contract.rs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:mark",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:Remove",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:pedal",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/curve.rs",
+      "target": "class:src/curve.rs:Curve",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:Shared",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:MarkTool",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:Editor",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:places",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:beat_at",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:takes_a_mark",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:mark_of",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:set_mark",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:mark_properties",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:properties",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:on_form",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:write_marks",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/form.rs",
+      "target": "function:src/form.rs:q_names",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/form.rs",
+      "target": "class:src/form.rs:Point",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/form.rs",
+      "target": "class:src/form.rs:Form",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:WahPlugin",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/pedal.rs",
+      "target": "class:src/pedal.rs:Pedals",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/pedal.rs",
+      "target": "class:src/pedal.rs:PedalTool",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/pedal.rs",
+      "target": "function:src/pedal.rs:properties",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/pedal.rs",
+      "target": "function:src/pedal.rs:change",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "class:src/section.rs:Section",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:properties",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Pedal",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:heel",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:range",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/shape.rs",
+      "target": "class:src/shape.rs:Shape",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/wah.rs",
+      "target": "class:src/wah.rs:Voice",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/wah.rs",
+      "target": "class:src/wah.rs:Coefficients",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/wah.rs",
+      "target": "class:src/wah.rs:Pedal",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/curve.rs",
+      "target": "class:src/curve.rs:Curve",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/shape.rs",
+      "target": "class:src/shape.rs:Shape",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "config:clippy.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:deny.toml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:rustfmt.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:.github/dependabot.yml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "document:.github/pull_request_template.md",
+      "target": "document:CHANGELOG.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/editor.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/pedal.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/shape.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/curve.rs",
+      "target": "file:src/shape.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "file:src/form.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "file:src/shape.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/form.rs",
+      "target": "file:src/shape.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/automation.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/curve.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/editor.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/form.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/pedal.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/section.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/shape.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/wah.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/pedal.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "file:src/editor.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "file:src/form.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "file:src/wah.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:wah",
+      "name": "Wah: Shape, Curve, Playing",
+      "description": "What a wah mark is and how it plays: shape.rs keeps the beat's curve and Q (the score's mark plus this plugin's data), curve.rs joins the track's marked beats into one pedal curve, wah.rs is the Cry Baby filter the audio thread runs, and examples/sound.rs writes the README's example sound through them.",
+      "nodeIds": [
+        "file:src/shape.rs",
+        "file:src/curve.rs",
+        "file:src/wah.rs",
+        "file:examples/sound.rs"
+      ]
+    },
+    {
+      "id": "layer:plugin-interface",
+      "name": "Plugin Interface",
+      "description": "How the plugin presents itself to OxiGuitar: lib.rs is the plugin the host loads (Plugin, Ui, Effect and the private Wah processor, export_plugin!), manifest.json names it (id oxiguitar.wah, the wah effect, four tools, three views), and ui/wah.slint draws its three views.",
+      "nodeIds": [
+        "file:src/lib.rs",
+        "config:manifest.json",
+        "file:ui/wah.slint"
+      ]
+    },
+    {
+      "id": "layer:windows-and-automation",
+      "name": "Windows and Automation",
+      "description": "The plugin's windows and what they do without one: editor.rs and form.rs are the mark editor and its rules, section.rs the Track tab's version, pedal.rs and settings.rs the pedal's window and its kept values, and automation.rs the tools run with options by other plugins and the command line.",
+      "nodeIds": [
+        "file:src/editor.rs",
+        "file:src/form.rs",
+        "file:src/section.rs",
+        "file:src/pedal.rs",
+        "file:src/settings.rs",
+        "file:src/automation.rs"
+      ]
+    },
+    {
+      "id": "layer:testing",
+      "name": "Testing",
+      "description": "How the plugin is checked: tests/contract.rs builds the .oxp and runs it through OxiGuitar's own host with the real-time checks, and scripts/test-all.py drives everything, described by tests/suite.json.",
+      "nodeIds": [
+        "file:tests/contract.rs",
+        "config:tests/suite.json",
+        "file:scripts/test-all.py"
+      ]
+    },
+    {
+      "id": "layer:build-and-packaging",
+      "name": "Build and Packaging",
+      "description": "How the plugin is built and packed: build-oxp.sh makes dist/wah-VERSION-SYSTEM-ARCH.oxp, Cargo.toml declares the package and its git-tag SDK, and clippy.toml, deny.toml and rustfmt.toml carry the shared lint, licence and formatting settings.",
+      "nodeIds": [
+        "file:build-oxp.sh",
+        "config:Cargo.toml",
+        "config:clippy.toml",
+        "config:deny.toml",
+        "config:rustfmt.toml"
+      ]
+    },
+    {
+      "id": "layer:ci-pipelines",
+      "name": "CI and Releases",
+      "description": "The GitHub workflows: ci.yml (fmt, lint, test, deny), docs.yml (the manual on GitHub Pages), release.yml (the test builds and the .oxp packaging) and publish.yml (telling the package repositories), with dependabot.yml's weekly updates and scripts/apt-install.sh.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/docs.yml",
+        "pipeline:.github/workflows/release.yml",
+        "pipeline:.github/workflows/publish.yml",
+        "config:.github/dependabot.yml",
+        "file:scripts/apt-install.sh"
+      ]
+    },
+    {
+      "id": "layer:project-docs",
+      "name": "Project Docs",
+      "description": "The repository's own papers: README.md, CHANGELOG.md, CLAUDE.md, CONTRIBUTING.md and the pull request template.",
+      "nodeIds": [
+        "document:README.md",
+        "document:CHANGELOG.md",
+        "document:CLAUDE.md",
+        "document:CONTRIBUTING.md",
+        "document:.github/pull_request_template.md"
+      ]
+    },
+    {
+      "id": "layer:user-manual",
+      "name": "User Manual",
+      "description": "The mdBook manual (docs/manual/): the front page and the seven chapters — how to use it, architecture and strategy, requirements and assumptions, installing, features and their tests, testing, credits — configured by book.toml.",
+      "nodeIds": [
+        "document:docs/manual/src/README.md",
+        "document:docs/manual/src/SUMMARY.md",
+        "document:docs/manual/src/use-cases.md",
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/requirements.md",
+        "document:docs/manual/src/install.md",
+        "document:docs/manual/src/features.md",
+        "document:docs/manual/src/testing.md",
+        "document:docs/manual/src/credits.md",
+        "config:docs/manual/book.toml"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "What the Plugin Is",
+      "description": "The wah-wah plugin for OxiGuitar: it writes wah-wah marks into a score, shapes how the pedal moves across each beat, and plays them through a model of a Dunlop Cry Baby. WahPlugin (src/lib.rs) is the plugin the host loads: it wires the two palette tools, the editor window, the pedal's window, the hidden remove tool and the Track tab's section around one shared state, implements Plugin, Ui and Effect, runs the private Wah processor on the audio thread, and ships as an .oxp named by manifest.json — id oxiguitar.wah, the wah effect at order 100 (before the amp and the equalizers), four tools and three views.",
+      "nodeIds": [
+        "file:src/lib.rs",
+        "class:src/lib.rs:WahPlugin",
+        "config:manifest.json"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "The Mark and the Shape",
+      "description": "A beat's wah move is two things. The score has the mark — open (\"o\") or closed (\"+\") — the sign on the page, as Guitar Pro and the other formats write it. The curve is this plugin's own, kept on the beat as {\"q\": ..., \"points\": [[place, pedal]]} under the plugin's id (src/shape.rs): each point a place in the beat (0 its start, 1 its end) and the pedal there, 0 heel to 100 toe, with the Q in 1 to 16. A mark with no curve rocks its kind's own — an open mark heel to toe over the first half of the beat and held, a closed one back.",
+      "nodeIds": [
+        "file:src/shape.rs",
+        "class:src/shape.rs:Shape"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "The Curve",
+      "description": "The pedal's movement through the song (src/curve.rs): every marked beat of the track, as the player plays it, joined into one curve the filter reads on the audio thread. Alternating marks rock the pedal back and forth; overlapping marks follow the one that started first; on beats with no mark the pedal is off and the track passes untouched. of() builds it allocation-free; at() reads the pedal position and Q at a time.",
+      "nodeIds": [
+        "file:src/curve.rs",
+        "class:src/curve.rs:Curve"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Playing It",
+      "description": "The effect is a wah pedal on every track, before the amp and the equalizers, like a pedal in front of an amplifier: OxiGuitar tells it every beat the track plays, with its marks, and src/wah.rs rocks the pedal through them. The filter is Julius O. Smith's digital model of a Dunlop Cry Baby — a band-pass sweeping 450 Hz to 2.2 kHz whose peak narrows at the heel, a mark's Q scaling its own — own code from his formulas, no other library: no latency, allocates nothing, and fades in and out over 10 ms so nothing clicks.",
+      "nodeIds": [
+        "file:src/wah.rs",
+        "class:src/wah.rs:Pedal"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "The Wah-Wah Window",
+      "description": "The palette's Closed and Open Wah-Wah tools open the editor (WahWindow in ui/wah.slint, driven by src/editor.rs): the mark — Off, Open or Close — the Q list, and the pedal's curve on its grid, its points dragged with the pointer. OK writes the mark with its curve and Q on the beats the window is for, as one change Undo takes back; Cancel forgets it.",
+      "nodeIds": [
+        "file:src/editor.rs",
+        "class:src/editor.rs:Editor",
+        "file:ui/wah.slint"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "The Grid and the Track Tab's Section",
+      "description": "The editor's state and rules, apart from what draws it (src/form.rs): the mark's kind, its Q, and the curve's four points — where the pedal starts, the middle's two (one position, held between them), and where it ends — on a grid of the beat across (twelve columns) and the pedal up the side (ten rows from heel to toe). The Track tab's Wah-wah section (src/section.rs, WahSection in ui/wah.slint) is the same editor on the caret's beat, changed in place — each change one Undo step — with a Remove button that takes the mark off (mateusrdp/oxiguitar#353).",
+      "nodeIds": [
+        "file:src/form.rs",
+        "class:src/form.rs:Form",
+        "file:src/section.rs",
+        "class:src/section.rs:Section"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "The Pedal and the Automation",
+      "description": "Plugins > Wah-Wah Pedal… sets the pedal every track plays — Heel (200 to 800 Hz) and Sweep (1.0 to 3.5 octaves), or a Cry Baby's — kept in the plugin's settings (src/pedal.rs, src/settings.rs). The same, and the marks themselves, can be run with options by other plugins and the command line, without a window (src/automation.rs): places are named as the core's tools name them, and each change is one Undo step.",
+      "nodeIds": [
+        "file:src/pedal.rs",
+        "file:src/settings.rs",
+        "file:src/automation.rs"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "The Contract Through the Host",
+      "description": "The contract test (tests/contract.rs) builds the crate as an .oxp file and checks it through OxiGuitar's own plugin host, as the app would load it, then rocks the pedal through the real-time checks — nothing allocated and no system call on the audio thread. scripts/test-all.py drives the whole suite, including the plugin against the newest OxiGuitar release and the Features page check.",
+      "nodeIds": [
+        "file:tests/contract.rs",
+        "file:scripts/test-all.py"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "How It Ships",
+      "description": "release.yml runs oxiguitar-packages' reusable release workflow: build-oxp.sh packs the plugin on Linux, Windows and macOS (a universal file on the Mac), and the workflow makes a zip per target, a .deb and an .rpm, a per-user Windows installer, a macOS .pkg and SHA256SUMS. On a pushed v* tag a draft release holds all of it, and publishing the draft starts publish.yml, which tells the package repositories and winget.",
+      "nodeIds": [
+        "pipeline:.github/workflows/release.yml",
+        "file:build-oxp.sh",
+        "pipeline:.github/workflows/publish.yml"
+      ]
+    }
+  ]
+}
