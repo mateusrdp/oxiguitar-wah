@@ -37,6 +37,8 @@ On the **Track** tab, the **Wah-wah** section is the same editor, on the beat th
 - **Sweep**: how far the toe takes it, 1 to 3.5 octaves.
 - **Cry Baby** puts both back to a Cry Baby's (450 Hz, 2.3 octaves).
 
+![The Wah-Wah Pedal window: the Heel and Sweep sliders and the pedal it sounds like](images/pedal-window.png)
+
 OK keeps them for every song; Cancel forgets them. A song that is playing keeps the pedal it started with.
 
 ## Let another plugin write the marks
