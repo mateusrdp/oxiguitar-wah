@@ -16,6 +16,7 @@ follows [Semantic Versioning](https://semver.org/).
 - The manual shows the Wah-Wah Pedal window, in the dark theme.
 - Screenshots retaken in the dark theme, with the current window: the palette's wah tools.
 - Screenshots retaken in the dark theme, with the current window: the wah-wah editor (README and manual) and the open wah mark on the page.
+- The settings' notes no longer describe what an old release kept.
 
 ### Security
 

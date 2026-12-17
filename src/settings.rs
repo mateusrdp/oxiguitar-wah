@@ -12,8 +12,7 @@
 //! `heel` the resonance with the heel down in Hz, `range` how many octaves
 //! the toe takes it up. Missing or unreadable, they are a Cry Baby's. Every
 //! track plays its marks while the plugin is on; what each mark does (its
-//! curve and its Q) is the score's, not a setting. The per-track `on`,
-//! `heel` and `range` that 0.5 kept beside a score are no longer read.
+//! curve and its Q) is the score's, not a setting.
 
 use oxiguitar_plugin::serde_json::{Map, Value, json};
 
