@@ -5,7 +5,7 @@
 1. Click the beat where the pedal should move, or select several beats.
 2. In the palette on the left, under **Effects**, click **Open Wah-Wah** (the "o") or **Closed Wah-Wah** (the "+"):
 
-![The palette's Effects section, with the Open Wah-Wah tool highlighted and its name shown](images/wah-palette.png)
+![The end of the palette's Effects section: the Open Wah-Wah tool (o) and the Closed one (+) on its last row](images/wah-palette.png)
 
 3. The wah-wah editor opens:
 
