@@ -5,7 +5,7 @@
 1. Click the beat where the pedal should move, or select several beats.
 2. In the palette on the left, under **Effects**, click **Open Wah-Wah** (the "o") or **Closed Wah-Wah** (the "+"):
 
-![The palette's Effects section, with the Open Wah-Wah tool highlighted and its name shown](images/wah-palette.png)
+![The end of the palette's Effects section: the Open Wah-Wah tool (o) and the Closed one (+) on its last row](images/wah-palette.png)
 
 3. The wah-wah editor opens:
 
@@ -36,6 +36,8 @@ On the **Track** tab, the **Wah-wah** section is the same editor, on the beat th
 - **Heel**: where the sweep starts, 200 to 800 Hz.
 - **Sweep**: how far the toe takes it, 1 to 3.5 octaves.
 - **Cry Baby** puts both back to a Cry Baby's (450 Hz, 2.3 octaves).
+
+![The Wah-Wah Pedal window: the Heel and Sweep sliders and the pedal it sounds like](images/pedal-window.png)
 
 OK keeps them for every song; Cancel forgets them. A song that is playing keeps the pedal it started with.
 
